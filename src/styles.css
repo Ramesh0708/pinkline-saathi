@@ -70,3 +70,7 @@ footer a { color:var(--pink-d); }
 .warn.late { background:#fff0f3; border-left:6px solid var(--pink-d); }
 .warn.official { background:#eefaf4; border-left:6px solid var(--ok); }
 .warn.official a { color:var(--ok); }
+.emergency { margin: 8px 0 0; }
+.emergency p { margin: 2px 0; }
+.ride-home { margin-top: 8px; }
+.ride-home a { color: var(--pink-d); font-weight: 600; }

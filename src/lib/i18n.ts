@@ -7,6 +7,17 @@ export const LANGS: { id: Lang; label: string; speech: string }[] = [
 
 type Dict = Record<string, string>;
 const en: Dict = {
+  lastTitle: 'Last trains',
+  lastCheck: 'as reported, check at station',
+  lastSources: 'Sources',
+  emTitle: 'Emergency nearby',
+  emHospital: 'Hospital', emPolice: 'Police', emFire: 'Fire',
+  em112: 'India emergency number 112',
+  rideTitle: 'Ride home',
+  rideTransit: 'Live bus times (Google Maps)',
+  rideDrive: 'Cab / auto estimate (Google Maps)',
+  rideUber: 'Book an Uber',
+  rideNote: 'Opens with signal at street level',
   offTitle: 'Official station info', offGates: 'Entrance gates', offPlatform: 'Your platform', offPlatforms: 'Platforms',
   offLifts: 'Lifts and escalators', offFac: 'Facilities', offSource: 'Source: station page on punerimetro.in', offNote: 'As listed on punerimetro.in, checked 5 Dec 2026.',
   offNoToilet: 'Toilets: none listed on the station page',
@@ -36,6 +47,17 @@ const en: Dict = {
   lateBody: 'Reports say PMPML buses generally ran until about 10:30 PM, and autos can be scarce near 11 PM. This is not a timetable. Plan your ride home before you go underground.',
 };
 const hi: Dict = {
+  lastTitle: 'आख़िरी ट्रेनें',
+  lastCheck: 'रिपोर्ट के अनुसार, स्टेशन पर जाँचें',
+  lastSources: 'स्रोत',
+  emTitle: 'आस-पास आपात सेवा',
+  emHospital: 'अस्पताल', emPolice: 'पुलिस', emFire: 'अग्निशमन',
+  em112: 'भारत आपातकालीन नंबर 112',
+  rideTitle: 'घर की सवारी',
+  rideTransit: 'लाइव बस समय (Google Maps)',
+  rideDrive: 'कैब / ऑटो अनुमान (Google Maps)',
+  rideUber: 'Uber बुक करें',
+  rideNote: 'स्ट्रीट लेवल पर सिग्नल होने पर खुलता है',
   offTitle: 'आधिकारिक स्टेशन जानकारी', offGates: 'प्रवेश द्वार (गेट)', offPlatform: 'आपका प्लेटफ़ॉर्म', offPlatforms: 'प्लेटफ़ॉर्म',
   offLifts: 'लिफ़्ट और एस्केलेटर', offFac: 'सुविधाएँ', offSource: 'स्रोत: punerimetro.in पर स्टेशन पेज', offNote: 'punerimetro.in पर जैसा दिया है, 5 दिसंबर 2026 को जाँचा।',
   offNoToilet: 'शौचालय: स्टेशन पेज पर सूचीबद्ध नहीं',
@@ -65,6 +87,17 @@ const hi: Dict = {
   lateBody: 'रिपोर्ट के अनुसार पीएमपीएमएल बसें आमतौर पर लगभग रात 10:30 तक चलती थीं, और 11 बजे के आसपास ऑटो कम मिल सकते हैं। यह समय-सारणी नहीं है। भूमिगत जाने से पहले घर की सवारी पक्की कर लें।',
 };
 const mr: Dict = {
+  lastTitle: 'शेवटच्या ट्रेना',
+  lastCheck: 'बातम्यांनुसार, स्थानकावर तपासा',
+  lastSources: 'स्रोत',
+  emTitle: 'जवळील आपत्कालीन सेवा',
+  emHospital: 'रुग्णालय', emPolice: 'पोलीस', emFire: 'अग्निशमन',
+  em112: 'भारत आपत्कालीन क्रमांक 112',
+  rideTitle: 'घरी जाण्याची सवारी',
+  rideTransit: 'लाईव्ह बस वेळा (Google Maps)',
+  rideDrive: 'कॅब / ऑटो अंदाज (Google Maps)',
+  rideUber: 'Uber बुक करा',
+  rideNote: 'रस्त्याच्या पातळीवर सिग्नल असेल तेव्हा उघडते',
   offTitle: 'अधिकृत स्थानक माहिती', offGates: 'प्रवेशद्वारे (गेट)', offPlatform: 'तुमचा प्लॅटफॉर्म', offPlatforms: 'प्लॅटफॉर्म',
   offLifts: 'लिफ्ट आणि एस्केलेटर', offFac: 'सुविधा', offSource: 'स्रोत: punerimetro.in वरील स्थानक पृष्ठ', offNote: 'punerimetro.in वर दिल्याप्रमाणे, 5 डिसेंबर 2026 रोजी तपासले.',
   offNoToilet: 'स्वच्छतागृह: स्थानक पृष्ठावर नमूद नाही',

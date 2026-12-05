@@ -5,6 +5,7 @@ import { makePlan, type Plan } from './lib/interchange';
 import { offlineFallback } from './lib/offlineFallback';
 import { layoutCards } from './lib/layoutCard';
 import { LAYOUT_SOURCE_NOTE } from './data/layout';
+import { firstTrainLine, isUrgent, lastTrainLines, limitsFor, rideHomeLinks } from './lib/lastTrain';
 
 const SAVE_KEY = 'pinkline-saathi:plan';
 type Tab = 'plan' | 'saved' | 'stuck';
@@ -80,6 +81,19 @@ function OfficialInfo({ plan, lang }: { plan: Plan; lang: Lang }) {
               {(c.platform ? [c.platform] : L.platforms).map((p) => `${p.number} ${p.direction}`).join(' · ')}</p>
             <p><b>{t(lang, 'offLifts')}:</b> {groups.map((g) => `${g.names.join(', ')} — ${g.level}`).join('; ')}</p>
             <p><b>{t(lang, 'offFac')}:</b> {L.facilities.map((f) => `${f.name}: ${f.location}`).join('; ')}{hasToilet ? '' : `; ${t(lang, 'offNoToilet')}`}</p>
+            {L.emergency && L.emergency.length > 0 && (
+              <div className="emergency">
+                <p><b>🆘 {t(lang, 'emTitle')}</b></p>
+                <p>{L.emergency.map((e) => {
+                  const label = /hospital/i.test(e.type) ? t(lang, 'emHospital')
+                    : /police/i.test(e.type) ? t(lang, 'emPolice')
+                    : /fire/i.test(e.type) ? t(lang, 'emFire') : e.type;
+                  const dist = e.distance ? ` (${e.distance})` : '';
+                  return `${label}: ${e.name}${dist}`;
+                }).join(' · ')}</p>
+                <p>{t(lang, 'em112')}</p>
+              </div>
+            )}
             <p className="small muted">{t(lang, 'offNote')} <a href={L.url} target="_blank" rel="noreferrer">{t(lang, 'offSource')}</a><span hidden> {LAYOUT_SOURCE_NOTE}</span></p>
           </div>
         );
@@ -88,19 +102,24 @@ function OfficialInfo({ plan, lang }: { plan: Plan; lang: Lang }) {
   );
 }
 
-function PlanCard({ plan, lang, onSave, saved, needLift, onNeedLift, travellingLate, onTravellingLate, showLate }: {
+function PlanCard({ plan, lang, onSave, saved, needLift, onNeedLift, travellingLate, onTravellingLate, showLate, now }: {
   plan: Plan; lang: Lang; onSave?: () => void; saved?: boolean;
   needLift: boolean; onNeedLift: (v: boolean) => void;
   travellingLate: boolean; onTravellingLate: (v: boolean) => void;
-  showLate: boolean;
+  showLate: boolean; now: Date;
 }) {
   const a = byId(plan.fromId)!, b = byId(plan.toId)!;
+  const trainLines = lastTrainLines(plan, lang, now);
+  const showLast = trainLines.length > 0;
+  const showLastMile = showLate || isUrgent(limitsFor(plan, now));
+  const rides = (showLastMile && showLast) ? rideHomeLinks(plan) : null;
   const speakAll = () => speak([
     plan.changeAtCivilCourt ? t(lang, 'change') : '',
     plan.needsSecondQr ? t(lang, 'qrTitle') : '',
     ...plan.steps,
     plan.kind !== 'same' ? `${t(lang, 'exitTitle')}. ${t(lang, 'exitToilet')} ${t(lang, 'exitRoad')}` : '',
-    showLate ? `${t(lang, 'lateTitle')}. ${t(lang, 'lateBody')}` : '',
+    ...trainLines,
+    showLastMile ? `${t(lang, 'lateTitle')}. ${t(lang, 'lateBody')}` : '',
   ].filter(Boolean).join('. '), lang);
   return (
     <section className="card result" aria-live="polite">
@@ -124,10 +143,31 @@ function PlanCard({ plan, lang, onSave, saved, needLift, onNeedLift, travellingL
           <p>{t(lang, 'dlBody')}</p>
         </div>
       )}
-      {showLate && (
-        <div className="warn late">
-          <strong>🌙 {t(lang, 'lateTitle')}</strong>
-          <p>{t(lang, 'lateBody')}</p>
+      {showLast && (
+        <div className="warn late" data-testid="last-train">
+          <strong>🌙 {showLastMile ? t(lang, 'lateTitle') : t(lang, 'lastTitle')}</strong>
+          {trainLines.map((line, i) => <p key={i}>{line}</p>)}
+          {showLastMile && <p>{firstTrainLine(lang)}</p>}
+          {showLastMile && <p>{t(lang, 'lateBody')}</p>}
+          <p className="small muted">{t(lang, 'lastSources')}:{' '}
+            <a href="https://www.freepressjournal.in/pune/excited-to-travel-on-pune-metro-line-3-connecting-hinjawadi-shivajinagar-here-are-8-things-to-know-before-you-travel" target="_blank" rel="noreferrer">Free Press Journal, 3 Nov 2026</a>
+            {' · '}
+            <a href="https://www.punemetrorail.org/time-table" target="_blank" rel="noreferrer">punemetrorail.org/time-table</a>
+            {showLastMile ? ' · Times of India, 12 Feb 2025' : ''}
+          </p>
+          {rides && (
+            <div className="ride-home">
+              <p><b>🚕 {t(lang, 'rideTitle')}</b></p>
+              <p className="ride-links">
+                <a href={rides.transit} target="_blank" rel="noreferrer">{t(lang, 'rideTransit')}</a>
+                {' · '}
+                <a href={rides.driving} target="_blank" rel="noreferrer">{t(lang, 'rideDrive')}</a>
+                {' · '}
+                <a href={rides.uber} target="_blank" rel="noreferrer">{t(lang, 'rideUber')}</a>
+              </p>
+              <p className="small muted">{t(lang, 'rideNote')}</p>
+            </div>
+          )}
         </div>
       )}
       <div className="toggles">
@@ -234,7 +274,12 @@ export default function App() {
   const [online, setOnline] = useState(navigator.onLine);
   const [needLift, setNeedLift] = useState(false);
   const [travellingLate, setTravellingLate] = useState(false);
-  const showLate = travellingLate || isLateEvening();
+  const [now, setNow] = useState(() => new Date());
+  useEffect(() => {
+    const id = setInterval(() => setNow(new Date()), 30_000);
+    return () => clearInterval(id);
+  }, []);
+  const showLate = travellingLate || isLateEvening(now);
 
   useEffect(() => { localStorage.setItem('pls:lang', lang); document.documentElement.lang = lang; }, [lang]);
   useEffect(() => {
@@ -297,14 +342,14 @@ export default function App() {
               </div>
               <button className="btn primary big" disabled={!from || !to} onClick={() => setShown({ from, to })}>{t(lang, 'go')}</button>
             </section>
-            {plan && <PlanCard plan={plan} lang={lang} onSave={save} saved={isSaved} needLift={needLift} onNeedLift={setNeedLift} travellingLate={travellingLate} onTravellingLate={setTravellingLate} showLate={showLate} />}
+            {plan && <PlanCard plan={plan} lang={lang} onSave={save} saved={isSaved} needLift={needLift} onNeedLift={setNeedLift} travellingLate={travellingLate} onTravellingLate={setTravellingLate} showLate={showLate} now={now} />}
           </>
         )}
         {tab === 'saved' && (
           savedView ? (
             <>
               <div className="badge-offline">📱 {t(lang, 'savedBadge')}</div>
-              <PlanCard plan={savedView} lang={lang} needLift={needLift} onNeedLift={setNeedLift} travellingLate={travellingLate} onTravellingLate={setTravellingLate} showLate={showLate} />
+              <PlanCard plan={savedView} lang={lang} needLift={needLift} onNeedLift={setNeedLift} travellingLate={travellingLate} onTravellingLate={setTravellingLate} showLate={showLate} now={now} />
               <p className="small muted">{t(lang, 'savedAt')}: {saved?.savedAt ? new Date(saved.savedAt).toLocaleString('en-IN') : ''}</p>
               <button className="btn ghost" onClick={() => { localStorage.removeItem(SAVE_KEY); setSaved(null); }}>🗑 {t(lang, 'clear')}</button>
             </>

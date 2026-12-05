@@ -1,6 +1,6 @@
 // PinkLine Saathi service worker: caches the app shell so the app and the saved plan
 // (stored in localStorage) open in airplane mode.
-const CACHE = 'pls-v4';
+const CACHE = 'pls-v5';
 const SHELL = ['/', '/index.html', '/manifest.webmanifest', '/icon.svg'];
 
 self.addEventListener('install', (e) => {

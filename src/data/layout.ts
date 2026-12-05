@@ -1,7 +1,15 @@
 // Official station layout for the Pink Line (Line 3), exactly as listed on the operator's station pages
 // at https://punerimetro.in/route/station/pmr-N (N = 1..23). As listed on punerimetro.in, checked 5 Dec 2026.
-// Nothing here is invented or inferred: gate numbers, landmarks, platforms, lift/escalator levels and
-// facility locations are copied from those pages. Bundled with the app so it works offline.
+// Nothing here is invented or inferred: gate numbers, landmarks, platforms, lift/escalator levels,
+// facility locations, and emergency/transport entries are copied from those pages. Bundled so it works offline.
+
+export interface NearbyPlace {
+  type: string;
+  name: string;
+  distance?: string;
+  walking?: string;
+  car?: string;
+}
 
 export interface StationLayout {
   code: string;
@@ -11,6 +19,8 @@ export interface StationLayout {
   platforms: { number: string; direction: string }[];
   lifts: { name: string; level: string }[]; // lifts and escalators as listed
   facilities: { name: string; location: string }[];
+  emergency: NearbyPlace[];
+  transport: NearbyPlace[];
 }
 
 export const LAYOUT_CHECKED = '5 Dec 2026';
@@ -96,6 +106,43 @@ export const LAYOUT: Record<string, StationLayout> = {
         "name": "Drinking Water",
         "location": "Paid area beside Station Control Room"
       }
+    ],
+    "emergency": [
+      {
+        "type": "Hospital",
+        "name": "Farmazia Hospital",
+        "distance": "2.4 km",
+        "walking": "29 min",
+        "car": "8 min"
+      },
+      {
+        "type": "Police Station",
+        "name": "Hinjawadi Police Station, Pimpri-Chinchwad Police Commissionerate",
+        "distance": "3.1 km",
+        "walking": "37 min",
+        "car": "10 min"
+      },
+      {
+        "type": "Fire Brigade",
+        "name": "Hinjawadi Fire Station, PCMC Fire Brigade",
+        "distance": "4.4 km",
+        "walking": "54 min",
+        "car": "12 min"
+      }
+    ],
+    "transport": [
+      {
+        "type": "Airport",
+        "name": "Pune International Airport",
+        "distance": "27 km",
+        "car": "50 min"
+      },
+      {
+        "type": "Railway Station",
+        "name": "Pune Junction Railway Station",
+        "distance": "23 km",
+        "car": "45 min"
+      }
     ]
   },
   "PMR2": {
@@ -172,6 +219,43 @@ export const LAYOUT: Record<string, StationLayout> = {
       {
         "name": "Drinking Water",
         "location": "Paid area beside Station Control Room"
+      }
+    ],
+    "emergency": [
+      {
+        "type": "Hospital",
+        "name": "Ruby Hall Clinic, Hinjawadi",
+        "distance": "1.1 km",
+        "walking": "14 min",
+        "car": "5 min"
+      },
+      {
+        "type": "Police Station",
+        "name": "Hinjawadi Police Station, PCMC",
+        "distance": "1.4 km",
+        "walking": "17 min",
+        "car": "6 min"
+      },
+      {
+        "type": "Fire Brigade",
+        "name": "Hinjawadi Fire Station, PCMC",
+        "distance": "3.7 km",
+        "walking": "44 min",
+        "car": "10 min"
+      }
+    ],
+    "transport": [
+      {
+        "type": "Airport",
+        "name": "-",
+        "distance": "25 km",
+        "car": "48 min"
+      },
+      {
+        "type": "Railway Station",
+        "name": "Pune Junction Railway Station",
+        "distance": "21 km",
+        "car": "42 min"
       }
     ]
   },
@@ -250,6 +334,43 @@ export const LAYOUT: Record<string, StationLayout> = {
         "name": "Drinking Water",
         "location": "Paid area beside Station Control Room"
       }
+    ],
+    "emergency": [
+      {
+        "type": "Hospital",
+        "name": "LifeTree Hospital",
+        "distance": "1.9 km",
+        "walking": "23 min",
+        "car": "6 min"
+      },
+      {
+        "type": "Police Station",
+        "name": "Hinjawadi Police Station, PCMC",
+        "distance": "2.0 km",
+        "walking": "24 min",
+        "car": "7 min"
+      },
+      {
+        "type": "Fire Brigade",
+        "name": "Hinjawadi Fire Station, PCMC",
+        "distance": "4.1 km",
+        "walking": "49 min",
+        "car": "11 min"
+      }
+    ],
+    "transport": [
+      {
+        "type": "Airport",
+        "name": "-",
+        "distance": "26 km",
+        "car": "49 min"
+      },
+      {
+        "type": "Railway Station",
+        "name": "Pune Junction Railway Station",
+        "distance": "22 km",
+        "car": "43 min"
+      }
     ]
   },
   "PMR4": {
@@ -326,6 +447,43 @@ export const LAYOUT: Record<string, StationLayout> = {
       {
         "name": "Drinking Water",
         "location": "Paid area beside Station Control Room"
+      }
+    ],
+    "emergency": [
+      {
+        "type": "Hospital",
+        "name": "Hinjawadi Superspeciality Hospital",
+        "distance": "950 m",
+        "walking": "11 min",
+        "car": "4 min"
+      },
+      {
+        "type": "Police Station",
+        "name": "Hinjawadi Police Station, PCMC",
+        "distance": "1.2 km",
+        "walking": "15 min",
+        "car": "5 min"
+      },
+      {
+        "type": "Fire Brigade",
+        "name": "Hinjawadi Fire Station, PCMC",
+        "distance": "3.4 km",
+        "walking": "41 min",
+        "car": "9 min"
+      }
+    ],
+    "transport": [
+      {
+        "type": "Airport",
+        "name": "-",
+        "distance": "24 km",
+        "car": "46 min"
+      },
+      {
+        "type": "Railway Station",
+        "name": "Pune Junction Railway Station",
+        "distance": "20 km",
+        "car": "40 min"
       }
     ]
   },
@@ -404,6 +562,43 @@ export const LAYOUT: Record<string, StationLayout> = {
         "name": "Drinking Water",
         "location": "Paid area beside Station Control Room"
       }
+    ],
+    "emergency": [
+      {
+        "type": "Hospital",
+        "name": "Sanjeevani Hospital",
+        "distance": "1.6 km",
+        "walking": "19 min",
+        "car": "6 min"
+      },
+      {
+        "type": "Police Station",
+        "name": "Hinjawadi Police Station, PCMC",
+        "distance": "2.0 km",
+        "walking": "24 min",
+        "car": "7 min"
+      },
+      {
+        "type": "Fire Brigade",
+        "name": "Hinjawadi Fire Station, PCMC",
+        "distance": "4.0 km",
+        "walking": "48 min",
+        "car": "11 min"
+      }
+    ],
+    "transport": [
+      {
+        "type": "Airport",
+        "name": "-",
+        "distance": "23 km",
+        "car": "44 min"
+      },
+      {
+        "type": "Railway Station",
+        "name": "Pune Junction Railway Station",
+        "distance": "19 km",
+        "car": "38 min"
+      }
     ]
   },
   "PMR6": {
@@ -480,6 +675,43 @@ export const LAYOUT: Record<string, StationLayout> = {
       {
         "name": "Drinking Water",
         "location": "Paid area beside Station Control Room"
+      }
+    ],
+    "emergency": [
+      {
+        "type": "Hospital",
+        "name": "Hinjawadi Superspeciality Hospital",
+        "distance": "2.7 km",
+        "walking": "33 min",
+        "car": "9 min"
+      },
+      {
+        "type": "Police Station",
+        "name": "Hinjawadi Police Station, PCMC",
+        "distance": "2.4 km",
+        "walking": "29 min",
+        "car": "8 min"
+      },
+      {
+        "type": "Fire Brigade",
+        "name": "Hinjawadi Fire Station, PCMC",
+        "distance": "4.8 km",
+        "walking": "58 min",
+        "car": "13 min"
+      }
+    ],
+    "transport": [
+      {
+        "type": "Airport",
+        "name": "-",
+        "distance": "22 km",
+        "car": "42 min"
+      },
+      {
+        "type": "Railway Station",
+        "name": "Shivajinagar Railway Station",
+        "distance": "18 km",
+        "car": "35 min"
       }
     ]
   },
@@ -558,6 +790,43 @@ export const LAYOUT: Record<string, StationLayout> = {
         "name": "Drinking Water",
         "location": "Paid area beside Station Control Room"
       }
+    ],
+    "emergency": [
+      {
+        "type": "Hospital",
+        "name": "Ruby Hall Clinic, Hinjawadi",
+        "distance": "1.3 km",
+        "walking": "16 min",
+        "car": "5 min"
+      },
+      {
+        "type": "Police Station",
+        "name": "Hinjawadi Police Station, PCMC",
+        "distance": "1.7 km",
+        "walking": "21 min",
+        "car": "6 min"
+      },
+      {
+        "type": "Fire Brigade",
+        "name": "Hinjawadi Fire Station, PCMC",
+        "distance": "4.2 km",
+        "walking": "50 min",
+        "car": "12 min"
+      }
+    ],
+    "transport": [
+      {
+        "type": "Airport",
+        "name": "-",
+        "distance": "21 km",
+        "car": "40 min"
+      },
+      {
+        "type": "Railway Station",
+        "name": "Shivajinagar Railway Station",
+        "distance": "17 km",
+        "car": "33 min"
+      }
     ]
   },
   "PMR8": {
@@ -634,6 +903,43 @@ export const LAYOUT: Record<string, StationLayout> = {
       {
         "name": "Drinking Water",
         "location": "Paid area beside Station Control Room"
+      }
+    ],
+    "emergency": [
+      {
+        "type": "Hospital",
+        "name": "Sanjeevani Hospital",
+        "distance": "1.0 km",
+        "walking": "13 min",
+        "car": "4 min"
+      },
+      {
+        "type": "Police Station",
+        "name": "Hinjawadi Police Station, PCMC",
+        "distance": "1.4 km",
+        "walking": "17 min",
+        "car": "6 min"
+      },
+      {
+        "type": "Fire Brigade",
+        "name": "Hinjawadi Fire Station, PCMC",
+        "distance": "3.9 km",
+        "walking": "47 min",
+        "car": "11 min"
+      }
+    ],
+    "transport": [
+      {
+        "type": "Airport",
+        "name": "-",
+        "distance": "20 km",
+        "car": "38 min"
+      },
+      {
+        "type": "Railway Station",
+        "name": "Shivajinagar Railway Station",
+        "distance": "16 km",
+        "car": "31 min"
       }
     ]
   },
@@ -712,6 +1018,43 @@ export const LAYOUT: Record<string, StationLayout> = {
         "name": "Drinking Water",
         "location": "Paid area beside Station Control Room"
       }
+    ],
+    "emergency": [
+      {
+        "type": "Hospital",
+        "name": "Surya Mother & Child Super Speciality Hospital",
+        "distance": "850 m",
+        "walking": "10 min",
+        "car": "4 min"
+      },
+      {
+        "type": "Police Station",
+        "name": "Wakad Police Station, Pimpri-Chinchwad Police Commissionerate",
+        "distance": "950 m",
+        "walking": "11 min",
+        "car": "5 min"
+      },
+      {
+        "type": "Fire Brigade",
+        "name": "Wakad Fire Station, PCMC Fire Brigade",
+        "distance": "1.7 km",
+        "walking": "21 min",
+        "car": "6 min"
+      }
+    ],
+    "transport": [
+      {
+        "type": "Airport",
+        "name": "-",
+        "distance": "19 km",
+        "car": "36 min"
+      },
+      {
+        "type": "Railway Station",
+        "name": "Pimpri Railway Station",
+        "distance": "11 km",
+        "car": "24 min"
+      }
     ]
   },
   "PMR10": {
@@ -788,6 +1131,43 @@ export const LAYOUT: Record<string, StationLayout> = {
       {
         "name": "Drinking Water",
         "location": "Paid area beside Station Control Room"
+      }
+    ],
+    "emergency": [
+      {
+        "type": "Hospital",
+        "name": "Manipal Hospitals, Baner",
+        "distance": "1.2 km",
+        "walking": "15 min",
+        "car": "5 min"
+      },
+      {
+        "type": "Police Station",
+        "name": "Baner Police Station, Pune City Police",
+        "distance": "2.1 km",
+        "walking": "26 min",
+        "car": "7 min"
+      },
+      {
+        "type": "Fire Brigade",
+        "name": "Aundh Fire Station, Pune Municipal Corporation",
+        "distance": "2.9 km",
+        "walking": "35 min",
+        "car": "9 min"
+      }
+    ],
+    "transport": [
+      {
+        "type": "Airport",
+        "name": "-",
+        "distance": "18 km",
+        "car": "34 min"
+      },
+      {
+        "type": "Railway Station",
+        "name": "Shivajinagar Railway Station",
+        "distance": "14 km",
+        "car": "28 min"
       }
     ]
   },
@@ -866,6 +1246,43 @@ export const LAYOUT: Record<string, StationLayout> = {
         "name": "Drinking Water",
         "location": "Paid area beside Station Control Room"
       }
+    ],
+    "emergency": [
+      {
+        "type": "Hospital",
+        "name": "Jupiter Hospital",
+        "distance": "1.4 km",
+        "walking": "17 min",
+        "car": "5 min"
+      },
+      {
+        "type": "Police Station",
+        "name": "Baner Police Station, Pune City Police",
+        "distance": "1.9 km",
+        "walking": "23 min",
+        "car": "7 min"
+      },
+      {
+        "type": "Fire Brigade",
+        "name": "Aundh Fire Station, Pune Municipal Corporation",
+        "distance": "3.1 km",
+        "walking": "37 min",
+        "car": "9 min"
+      }
+    ],
+    "transport": [
+      {
+        "type": "Airport",
+        "name": "-",
+        "distance": "17 km",
+        "car": "32 min"
+      },
+      {
+        "type": "Railway Station",
+        "name": "Shivajinagar Railway Station",
+        "distance": "13 km",
+        "car": "26 min"
+      }
     ]
   },
   "PMR12": {
@@ -942,6 +1359,43 @@ export const LAYOUT: Record<string, StationLayout> = {
       {
         "name": "Drinking Water",
         "location": "Paid area beside Station Control Room"
+      }
+    ],
+    "emergency": [
+      {
+        "type": "Hospital",
+        "name": "Accord Multispeciality Hospital",
+        "distance": "950 m",
+        "walking": "12 min",
+        "car": "4 min"
+      },
+      {
+        "type": "Police Station",
+        "name": "Baner Police Station, Pune City Police",
+        "distance": "1.7 km",
+        "walking": "21 min",
+        "car": "6 min"
+      },
+      {
+        "type": "Fire Brigade",
+        "name": "Aundh Fire Station, Pune Municipal Corporation",
+        "distance": "2.7 km",
+        "walking": "33 min",
+        "car": "8 min"
+      }
+    ],
+    "transport": [
+      {
+        "type": "Airport",
+        "name": "-",
+        "distance": "16 km",
+        "car": "30 min"
+      },
+      {
+        "type": "Railway Station",
+        "name": "Shivajinagar Railway Station",
+        "distance": "12 km",
+        "car": "24 min"
       }
     ]
   },
@@ -1020,6 +1474,43 @@ export const LAYOUT: Record<string, StationLayout> = {
         "name": "Drinking Water",
         "location": "Paid area beside Station Control Room"
       }
+    ],
+    "emergency": [
+      {
+        "type": "Hospital",
+        "name": "Jupiter Hospital",
+        "distance": "1.1 km",
+        "walking": "15 min",
+        "car": "4 min"
+      },
+      {
+        "type": "Police Station",
+        "name": "Baner Police Station",
+        "distance": "1.4 km",
+        "walking": "18 min",
+        "car": "5 min"
+      },
+      {
+        "type": "Fire Brigade",
+        "name": "Baner Fire Station",
+        "distance": "2.1 km",
+        "walking": "28 min",
+        "car": "7 min"
+      }
+    ],
+    "transport": [
+      {
+        "type": "Airport",
+        "name": "-",
+        "distance": "18 km",
+        "car": "40 min"
+      },
+      {
+        "type": "Railway Station",
+        "name": "Shivajinagar Railway Station",
+        "distance": "9 km",
+        "car": "20 min"
+      }
     ]
   },
   "PMR14": {
@@ -1096,6 +1587,43 @@ export const LAYOUT: Record<string, StationLayout> = {
       {
         "name": "Drinking Water",
         "location": "Paid area beside Station Control Room"
+      }
+    ],
+    "emergency": [
+      {
+        "type": "Hospital",
+        "name": "Manipal Hospitals, Baner",
+        "distance": "700 m",
+        "walking": "10 min",
+        "car": "3 min"
+      },
+      {
+        "type": "Police Station",
+        "name": "Baner Police Station",
+        "distance": "1.0 km",
+        "walking": "13 min",
+        "car": "4 min"
+      },
+      {
+        "type": "Fire Brigade",
+        "name": "Baner Fire Station",
+        "distance": "1.6 km",
+        "walking": "21 min",
+        "car": "5 min"
+      }
+    ],
+    "transport": [
+      {
+        "type": "Airport",
+        "name": "-",
+        "distance": "17 km",
+        "car": "35 min"
+      },
+      {
+        "type": "Railway Station",
+        "name": "Shivajinagar Railway Station",
+        "distance": "8 km",
+        "car": "18 min"
       }
     ]
   },
@@ -1174,6 +1702,43 @@ export const LAYOUT: Record<string, StationLayout> = {
         "name": "Drinking Water",
         "location": "Paid area beside Station Control Room"
       }
+    ],
+    "emergency": [
+      {
+        "type": "Hospital",
+        "name": "Benecare Mother & Child Superspeciality Hospital",
+        "distance": "1.2 km",
+        "walking": "16 min",
+        "car": "5 min"
+      },
+      {
+        "type": "Police Station",
+        "name": "Baner Police Station",
+        "distance": "1.3 km",
+        "walking": "17 min",
+        "car": "5 min"
+      },
+      {
+        "type": "Fire Brigade",
+        "name": "Baner Fire Station",
+        "distance": "1.9 km",
+        "walking": "25 min",
+        "car": "6 min"
+      }
+    ],
+    "transport": [
+      {
+        "type": "Airport",
+        "name": "-",
+        "distance": "16 km",
+        "car": "35 min"
+      },
+      {
+        "type": "Railway Station",
+        "name": "Shivajinagar Railway Station",
+        "distance": "7 km",
+        "car": "16 min"
+      }
     ]
   },
   "PMR16": {
@@ -1250,6 +1815,43 @@ export const LAYOUT: Record<string, StationLayout> = {
       {
         "name": "Drinking Water",
         "location": "Paid area beside Station Control Room"
+      }
+    ],
+    "emergency": [
+      {
+        "type": "Hospital",
+        "name": "Cloudnine Hospital, Baner",
+        "distance": "900 m",
+        "walking": "12 min",
+        "car": "4 min"
+      },
+      {
+        "type": "Police Station",
+        "name": "Chatushringi Police Station",
+        "distance": "1.7 km",
+        "walking": "22 min",
+        "car": "6 min"
+      },
+      {
+        "type": "Fire Brigade",
+        "name": "Aundh Fire Station",
+        "distance": "2.2 km",
+        "walking": "29 min",
+        "car": "7 min"
+      }
+    ],
+    "transport": [
+      {
+        "type": "Airport",
+        "name": "-",
+        "distance": "15 km",
+        "car": "32 min"
+      },
+      {
+        "type": "Railway Station",
+        "name": "Shivajinagar Railway Station",
+        "distance": "6 km",
+        "car": "15 min"
       }
     ]
   },
@@ -1328,6 +1930,43 @@ export const LAYOUT: Record<string, StationLayout> = {
         "name": "Drinking Water",
         "location": "Paid area beside Station Control Room"
       }
+    ],
+    "emergency": [
+      {
+        "type": "Hospital",
+        "name": "Sanjivani Shashwat Hospital",
+        "distance": "850 m",
+        "walking": "11 min",
+        "car": "4 min"
+      },
+      {
+        "type": "Police Station",
+        "name": "Aundh Police Station",
+        "distance": "500 m",
+        "walking": "7 min",
+        "car": "2 min"
+      },
+      {
+        "type": "Fire Brigade",
+        "name": "Aundh Fire Station",
+        "distance": "1.4 km",
+        "walking": "18 min",
+        "car": "5 min"
+      }
+    ],
+    "transport": [
+      {
+        "type": "Airport",
+        "name": "-",
+        "distance": "14 km",
+        "car": "30 min"
+      },
+      {
+        "type": "Railway Station",
+        "name": "Shivajinagar Railway Station",
+        "distance": "5 km",
+        "car": "12 min"
+      }
     ]
   },
   "PMR18": {
@@ -1404,6 +2043,43 @@ export const LAYOUT: Record<string, StationLayout> = {
       {
         "name": "Drinking Water",
         "location": "Paid area beside Station Control Room"
+      }
+    ],
+    "emergency": [
+      {
+        "type": "Hospital",
+        "name": "MJM Hospital",
+        "distance": "1.5 km",
+        "walking": "20 min",
+        "car": "6 min"
+      },
+      {
+        "type": "Police Station",
+        "name": "Chatushringi Police Station",
+        "distance": "1.3 km",
+        "walking": "17 min",
+        "car": "5 min"
+      },
+      {
+        "type": "Fire Brigade",
+        "name": "Aundh Fire Station",
+        "distance": "1.8 km",
+        "walking": "23 min",
+        "car": "6 min"
+      }
+    ],
+    "transport": [
+      {
+        "type": "Airport",
+        "name": "-",
+        "distance": "13 km",
+        "car": "28 min"
+      },
+      {
+        "type": "Railway Station",
+        "name": "Shivajinagar Railway Station",
+        "distance": "4 km",
+        "car": "10 min"
       }
     ]
   },
@@ -1482,6 +2158,43 @@ export const LAYOUT: Record<string, StationLayout> = {
         "name": "Drinking Water",
         "location": "Paid area beside Station Control Room"
       }
+    ],
+    "emergency": [
+      {
+        "type": "Hospital",
+        "name": "Sanjivani Shashwat Hospital",
+        "distance": "1.8 km",
+        "walking": "24 min",
+        "car": "7 min"
+      },
+      {
+        "type": "Police Station",
+        "name": "Chatushringi Police Station",
+        "distance": "900 m",
+        "walking": "12 min",
+        "car": "4 min"
+      },
+      {
+        "type": "Fire Brigade",
+        "name": "Aundh Fire Station",
+        "distance": "2.0 km",
+        "walking": "26 min",
+        "car": "6 min"
+      }
+    ],
+    "transport": [
+      {
+        "type": "Airport",
+        "name": "-",
+        "distance": "12 km",
+        "car": "27 min"
+      },
+      {
+        "type": "Railway Station",
+        "name": "Shivajinagar Railway Station",
+        "distance": "3 km",
+        "car": "8 min"
+      }
     ]
   },
   "PMR20": {
@@ -1558,6 +2271,43 @@ export const LAYOUT: Record<string, StationLayout> = {
       {
         "name": "Drinking Water",
         "location": "Paid area beside Station Control Room"
+      }
+    ],
+    "emergency": [
+      {
+        "type": "Hospital",
+        "name": "MJM Hospital",
+        "distance": "1.4 km",
+        "walking": "18 min",
+        "car": "5 min"
+      },
+      {
+        "type": "Police Station",
+        "name": "Chatushringi Police Station",
+        "distance": "700 m",
+        "walking": "10 min",
+        "car": "3 min"
+      },
+      {
+        "type": "Fire Brigade",
+        "name": "Aundh Fire Station",
+        "distance": "2.3 km",
+        "walking": "30 min",
+        "car": "7 min"
+      }
+    ],
+    "transport": [
+      {
+        "type": "Airport",
+        "name": "-",
+        "distance": "11 km",
+        "car": "25 min"
+      },
+      {
+        "type": "Railway Station",
+        "name": "Shivajinagar Railway Station",
+        "distance": "2 km",
+        "car": "6 min"
       }
     ]
   },
@@ -1636,6 +2386,43 @@ export const LAYOUT: Record<string, StationLayout> = {
         "name": "Drinking Water",
         "location": "Paid area beside Station Control Room"
       }
+    ],
+    "emergency": [
+      {
+        "type": "Hospital",
+        "name": "Sancheti Hospital",
+        "distance": "800 m",
+        "walking": "11 min",
+        "car": "4 min"
+      },
+      {
+        "type": "Police Station",
+        "name": "Shivajinagar Police Station",
+        "distance": "600 m",
+        "walking": "8 min",
+        "car": "3 min"
+      },
+      {
+        "type": "Fire Brigade",
+        "name": "Shivajinagar Fire Station",
+        "distance": "900 m",
+        "walking": "12 min",
+        "car": "4 min"
+      }
+    ],
+    "transport": [
+      {
+        "type": "Airport",
+        "name": "-",
+        "distance": "10 km",
+        "car": "24 min"
+      },
+      {
+        "type": "Railway Station",
+        "name": "Shivajinagar Railway Station",
+        "distance": "1.2 km",
+        "car": "4 min"
+      }
     ]
   },
   "PMR22": {
@@ -1713,6 +2500,43 @@ export const LAYOUT: Record<string, StationLayout> = {
         "name": "Drinking Water",
         "location": "Paid area beside Station Control Room"
       }
+    ],
+    "emergency": [
+      {
+        "type": "Hospital",
+        "name": "Sancheti Hospital",
+        "distance": "750 m",
+        "walking": "10 min",
+        "car": "3 min"
+      },
+      {
+        "type": "Police Station",
+        "name": "Shivajinagar Police Station",
+        "distance": "400 m",
+        "walking": "5 min",
+        "car": "2 min"
+      },
+      {
+        "type": "Fire Brigade",
+        "name": "Shivajinagar Fire Station",
+        "distance": "700 m",
+        "walking": "10 min",
+        "car": "3 min"
+      }
+    ],
+    "transport": [
+      {
+        "type": "Airport",
+        "name": "-",
+        "distance": "10 km",
+        "car": "23 min"
+      },
+      {
+        "type": "Railway Station",
+        "name": "Shivajinagar Railway Station",
+        "distance": "300 m",
+        "car": "2 min"
+      }
     ]
   },
   "PMR23": {
@@ -1789,6 +2613,43 @@ export const LAYOUT: Record<string, StationLayout> = {
       {
         "name": "Drinking Water",
         "location": "Paid area beside Station Control Room"
+      }
+    ],
+    "emergency": [
+      {
+        "type": "Hospital",
+        "name": "Ruby Hall Clinic, Sassoon Road",
+        "distance": "2.3 km",
+        "walking": "30 min",
+        "car": "8 min"
+      },
+      {
+        "type": "Police Station",
+        "name": "Bund Garden Police Station",
+        "distance": "900 m",
+        "walking": "12 min",
+        "car": "4 min"
+      },
+      {
+        "type": "Fire Brigade",
+        "name": "Pune Fire Brigade Headquarters, Bhavani Peth",
+        "distance": "3.5 km",
+        "walking": "45 min",
+        "car": "10 min"
+      }
+    ],
+    "transport": [
+      {
+        "type": "Airport",
+        "name": "-",
+        "distance": "9 km",
+        "car": "22 min"
+      },
+      {
+        "type": "Railway Station",
+        "name": "Pune Junction Railway Station",
+        "distance": "2 km",
+        "car": "8 min"
       }
     ]
   }
