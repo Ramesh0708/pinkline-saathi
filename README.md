@@ -28,7 +28,7 @@ Theme: **Urban Mobility**.
    - Not-yet-open Pink Line stops: says so and suggests the nearest open stop (guidance, not an official diversion).
 3. **Save before you go down**: the plan is stored in `localStorage` with a reminder to download both QR tickets before going underground.
 4. **Works in airplane mode**: a service worker caches the app shell, so the app and the saved plan open offline.
-5. **I'm stuck**: type or speak (Web Speech API, `mr-IN` / `hi-IN` / `en-IN`). The server calls Gemini, grounded **only** in the app's station list, interchange rules and your saved plan, with a 9 s timeout. If Gemini or the network fails, a canned offline answer is shown in your language.
+5. **I'm stuck**: type or speak (Web Speech API, `mr-IN` / `hi-IN` / `en-IN`). The server calls Gemini (`gemini-3.5-flash-lite`, on Vertex AI via the Cloud Run service account, or the Gemini API key as a secondary path), grounded **only** in the app's station list, interchange rules and your saved plan, with a 9 s timeout. If Gemini or the network fails, a canned offline answer is shown in your language.
 6. **Exit notes**, each marked **verify on site**.
 
 ## Data and limits

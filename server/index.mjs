@@ -44,31 +44,61 @@ Return JSON only:
 
 const stationData = ALL.map((s) => ({ id: s.id, network: s.network === 'pink' ? 'Pink Line (Line 3)' : 'Maha Metro', order: s.index, name: s.en, marathi: s.mr, open: s.open, underground: !!s.underground }));
 
-async function callGemini(text, lang, plan) {
-  const key = process.env.GEMINI_API_KEY;
-  if (!key) throw new Error('no key');
+// Gemini is called server-side only. Primary path: Gemini on Vertex AI using the Cloud Run service
+// account (no key needed). Secondary path: Gemini API key (GEMINI_API_KEY). Last resort: canned fallback.
+const VERTEX_PROJECT = process.env.VERTEX_PROJECT || '';
+const VERTEX_LOCATION = process.env.VERTEX_LOCATION || 'asia-south1';
+
+async function vertexToken() {
+  if (process.env.VERTEX_ACCESS_TOKEN) return process.env.VERTEX_ACCESS_TOKEN; // local testing only
+  const r = await fetch('http://metadata.google.internal/computeMetadata/v1/instance/service-accounts/default/token',
+    { headers: { 'Metadata-Flavor': 'Google' } });
+  if (!r.ok) throw new Error('no metadata token');
+  return (await r.json()).access_token;
+}
+
+function buildRequest(text, lang, plan) {
   const from = plan && byId(plan.fromId), to = plan && byId(plan.toId);
   const savedPlan = from && to ? { from: from.en, fromNetwork: from.network, to: to.en, toNetwork: to.network,
     crossesOperators: from.network !== to.network, changeAt: from.network !== to.network ? 'Civil Court (District Court)' : null } : null;
   const user = JSON.stringify({ language: lang, riderQuestion: String(text).slice(0, 500), savedPlan, stations: stationData });
+  return {
+    systemInstruction: { parts: [{ text: SYSTEM }] },
+    contents: [{ role: 'user', parts: [{ text: user }] }],
+    generationConfig: { temperature: 0.2, responseMimeType: 'application/json', maxOutputTokens: 600 },
+  };
+}
+
+async function postGemini(url, headers, body, signal) {
+  const res = await fetch(url, { method: 'POST', signal, headers: { 'Content-Type': 'application/json', ...headers }, body: JSON.stringify(body) });
+  if (!res.ok) throw new Error(`gemini ${res.status}`);
+  const j = await res.json();
+  const out = j?.candidates?.[0]?.content?.parts?.map((p) => p.text || '').join('') || '';
+  const parsed = JSON.parse(out.replace(/^```json\s*|```$/g, ''));
+  if (!parsed.spokenReply) throw new Error('bad shape');
+  return parsed;
+}
+
+async function callGemini(text, lang, plan) {
+  const body = buildRequest(text, lang, plan);
   const ctrl = new AbortController();
   const timer = setTimeout(() => ctrl.abort(), TIMEOUT_MS);
   try {
-    const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${MODEL}:generateContent`, {
-      method: 'POST', signal: ctrl.signal,
-      headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key },
-      body: JSON.stringify({
-        systemInstruction: { parts: [{ text: SYSTEM }] },
-        contents: [{ role: 'user', parts: [{ text: user }] }],
-        generationConfig: { temperature: 0.2, responseMimeType: 'application/json', maxOutputTokens: 600 },
-      }),
-    });
-    if (!res.ok) throw new Error(`gemini ${res.status}`);
-    const j = await res.json();
-    const out = j?.candidates?.[0]?.content?.parts?.map((p) => p.text || '').join('') || '';
-    const parsed = JSON.parse(out.replace(/^```json\s*|```$/g, ''));
-    if (!parsed.spokenReply) throw new Error('bad shape');
-    return parsed;
+    let lastErr;
+    if (VERTEX_PROJECT) {
+      try {
+        const token = await vertexToken();
+        const host = VERTEX_LOCATION === 'global' ? 'aiplatform.googleapis.com' : `${VERTEX_LOCATION}-aiplatform.googleapis.com`;
+        const url = `https://${host}/v1/projects/${VERTEX_PROJECT}/locations/${VERTEX_LOCATION}/publishers/google/models/${MODEL}:generateContent`;
+        return { ...(await postGemini(url, { Authorization: `Bearer ${token}` }, body, ctrl.signal)), via: 'vertex' };
+      } catch (e) { lastErr = e; console.error('vertex failed:', e.message); }
+    }
+    const key = process.env.GEMINI_API_KEY;
+    if (key) {
+      const url = `https://generativelanguage.googleapis.com/v1beta/models/${MODEL}:generateContent`;
+      return { ...(await postGemini(url, { 'x-goog-api-key': key }, body, ctrl.signal)), via: 'gemini-api' };
+    }
+    throw lastErr || new Error('no Gemini credentials');
   } finally { clearTimeout(timer); }
 }
 
