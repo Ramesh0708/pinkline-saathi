@@ -6,7 +6,7 @@ An offline-first, Marathi / Hindi / English **line-change helper** for getting o
 Built solo by Ramesh Choudhary on hack day at **Build with Gemini: Pune Metro Edition (GDG Pune), 5 Dec 2026**.
 Theme: **Urban Mobility**.
 
-- Live (Cloud Run): _see repo description_
+- Live (Cloud Run): https://pinkline-saathi-888889982247.asia-south1.run.app
 - Stack: React + TypeScript + Vite, a tiny Node server, Gemini API (`gemini-3.5-flash-lite`), Google Cloud Run (asia-south1)
 
 ## The problem (sourced)
@@ -30,6 +30,12 @@ Theme: **Urban Mobility**.
 4. **Works in airplane mode**: a service worker caches the app shell, so the app and the saved plan open offline.
 5. **I'm stuck**: type or speak (Web Speech API, `mr-IN` / `hi-IN` / `en-IN`). The server calls Gemini (`gemini-3.5-flash-lite`, on Vertex AI via the Cloud Run service account, or the Gemini API key as a secondary path), grounded **only** in the app's station list, interchange rules and your saved plan, with a 9 s timeout. If Gemini or the network fails, a canned offline answer is shown in your language.
 6. **Exit notes**, each marked **verify on site**.
+
+## Screenshots
+
+| Home (Marathi) | Change plan | Saved plan, airplane mode | I'm stuck (Gemini) |
+| --- | --- | --- | --- |
+| ![](screenshots-demo/01-home-mr.png) | ![](screenshots-demo/02-result-mr-hinjawadi-to-swargate.png) | ![](screenshots-demo/03-saved-plan-offline-airplane-mode.png) | ![](screenshots-demo/06-im-stuck-gemini-mr.png) |
 
 ## Data and limits
 
