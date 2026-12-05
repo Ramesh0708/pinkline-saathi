@@ -7,6 +7,22 @@ import { offlineFallback } from './lib/offlineFallback';
 const SAVE_KEY = 'pinkline-saathi:plan';
 type Tab = 'plan' | 'saved' | 'stuck';
 
+export function isLateEvening(d = new Date()) {
+  return d.getHours() > 21 || (d.getHours() === 21 && d.getMinutes() >= 30);
+}
+
+function Toggle({ on, onChange, label, hint }: { on: boolean; onChange: (v: boolean) => void; label: string; hint: string }) {
+  return (
+    <button type="button" className={`toggle ${on ? 'on' : ''}`} role="switch" aria-checked={on} onClick={() => onChange(!on)}>
+      <span className="knob" aria-hidden />
+      <span className="toggle-text">
+        <strong>{label}</strong>
+        <small>{hint}</small>
+      </span>
+    </button>
+  );
+}
+
 function loadSaved(): Plan | null {
   try { return JSON.parse(localStorage.getItem(SAVE_KEY) || 'null'); } catch { return null; }
 }
@@ -40,12 +56,19 @@ function StationSelect({ label, value, onChange, lang }: { label: string; value:
   );
 }
 
-function PlanCard({ plan, lang, onSave, saved }: { plan: Plan; lang: Lang; onSave?: () => void; saved?: boolean }) {
+function PlanCard({ plan, lang, onSave, saved, needLift, onNeedLift, travellingLate, onTravellingLate, showLate }: {
+  plan: Plan; lang: Lang; onSave?: () => void; saved?: boolean;
+  needLift: boolean; onNeedLift: (v: boolean) => void;
+  travellingLate: boolean; onTravellingLate: (v: boolean) => void;
+  showLate: boolean;
+}) {
   const a = byId(plan.fromId)!, b = byId(plan.toId)!;
   const speakAll = () => speak([
     plan.changeAtCivilCourt ? t(lang, 'change') : '',
     plan.needsSecondQr ? t(lang, 'qrTitle') : '',
     ...plan.steps,
+    plan.kind !== 'same' ? `${t(lang, 'exitTitle')}. ${t(lang, 'exitToilet')} ${t(lang, 'exitRoad')}` : '',
+    showLate ? `${t(lang, 'lateTitle')}. ${t(lang, 'lateBody')}` : '',
   ].filter(Boolean).join('. '), lang);
   return (
     <section className="card result" aria-live="polite">
@@ -69,10 +92,27 @@ function PlanCard({ plan, lang, onSave, saved }: { plan: Plan; lang: Lang; onSav
           <p>{t(lang, 'dlBody')}</p>
         </div>
       )}
+      {showLate && (
+        <div className="warn late">
+          <strong>🌙 {t(lang, 'lateTitle')}</strong>
+          <p>{t(lang, 'lateBody')}</p>
+        </div>
+      )}
+      <div className="toggles">
+        <Toggle on={needLift} onChange={onNeedLift} label={`♿ ${t(lang, 'liftToggle')}`} hint={t(lang, 'liftHint')} />
+        <Toggle on={travellingLate} onChange={onTravellingLate} label={`🌙 ${t(lang, 'lateToggle')}`} hint={t(lang, 'lateHint')} />
+      </div>
       <ol className="steps">
         {plan.steps.map((s, i) => <li key={i}>{s}</li>)}
       </ol>
       {(plan.kind === 'cross' || plan.kind === 'pink') && <p className="small muted">⚠ {t(lang, 'noShivaji')}</p>}
+      {plan.kind !== 'same' && (
+        <div className="warn exit">
+          <strong>🚪 {t(lang, 'exitTitle')}</strong>
+          <p>{t(lang, 'exitToilet')}</p>
+          <p>{t(lang, 'exitRoad')}</p>
+        </div>
+      )}
       {plan.notes.length > 0 && (
         <div className="notes">
           {plan.notes.map((n, i) => <p key={i}><span className="tag">{t(lang, 'verify')}</span> {n}</p>)}
@@ -90,7 +130,7 @@ function PlanCard({ plan, lang, onSave, saved }: { plan: Plan; lang: Lang; onSav
   );
 }
 
-function Stuck({ lang, saved }: { lang: Lang; saved: Plan | null }) {
+function Stuck({ lang, saved, needLift, travellingLate }: { lang: Lang; saved: Plan | null; needLift: boolean; travellingLate: boolean }) {
   const [q, setQ] = useState('');
   const [ans, setAns] = useState<{ text: string; warning?: string; fallback?: boolean } | null>(null);
   const [busy, setBusy] = useState(false);
@@ -119,7 +159,7 @@ function Stuck({ lang, saved }: { lang: Lang; saved: Plan | null }) {
       const timer = setTimeout(() => ctrl.abort(), 11000);
       const res = await fetch('/api/guide', {
         method: 'POST', headers: { 'Content-Type': 'application/json' }, signal: ctrl.signal,
-        body: JSON.stringify({ text: q, lang, plan: saved ? { fromId: saved.fromId, toId: saved.toId } : null }),
+        body: JSON.stringify({ text: q, lang, needLift, travellingLate, plan: saved ? { fromId: saved.fromId, toId: saved.toId } : null }),
       });
       clearTimeout(timer);
       const j = await res.json();
@@ -159,6 +199,9 @@ export default function App() {
   const [shown, setShown] = useState<{ from: string; to: string } | null>(null);
   const [saved, setSaved] = useState<Plan | null>(loadSaved);
   const [online, setOnline] = useState(navigator.onLine);
+  const [needLift, setNeedLift] = useState(false);
+  const [travellingLate, setTravellingLate] = useState(false);
+  const showLate = travellingLate || isLateEvening();
 
   useEffect(() => { localStorage.setItem('pls:lang', lang); document.documentElement.lang = lang; }, [lang]);
   useEffect(() => {
@@ -167,14 +210,14 @@ export default function App() {
     return () => { removeEventListener('online', on); removeEventListener('offline', off); };
   }, []);
 
-  const plan = useMemo(() => (shown ? makePlan(shown.from, shown.to, lang) : null), [shown, lang]);
+  const plan = useMemo(() => (shown ? makePlan(shown.from, shown.to, lang, { needLift }) : null), [shown, lang, needLift]);
   // Saved plan re-rendered in current language from stored station ids (works offline: pure local logic).
-  const savedView = useMemo(() => (saved ? makePlan(saved.fromId, saved.toId, lang) : null), [saved, lang]);
-  const isSaved = !!(plan && saved && saved.fromId === plan.fromId && saved.toId === plan.toId);
+  const savedView = useMemo(() => (saved ? makePlan(saved.fromId, saved.toId, lang, { needLift }) : null), [saved, lang, needLift]);
+  const isSaved = !!(plan && saved && saved.fromId === plan.fromId && saved.toId === plan.toId && !!saved.needLift === needLift);
 
   const save = () => {
     if (!plan) return;
-    const p = { ...plan, savedAt: new Date().toISOString() };
+    const p = { ...plan, needLift, travellingLate, savedAt: new Date().toISOString() };
     localStorage.setItem(SAVE_KEY, JSON.stringify(p));
     setSaved(p);
   };
@@ -210,26 +253,31 @@ export default function App() {
         {tab === 'plan' && (
           <>
             <p className="tagline">{t(lang, 'tagline')}</p>
+            <p className="story">{t(lang, 'story')}</p>
             <section className="card">
               <StationSelect label={t(lang, 'from')} value={from} onChange={setFrom} lang={lang} />
               <button className="swap" onClick={() => { setFrom(to); setTo(from); }} aria-label={t(lang, 'swap')}>⇅</button>
               <StationSelect label={t(lang, 'to')} value={to} onChange={setTo} lang={lang} />
+              <div className="toggles">
+                <Toggle on={needLift} onChange={setNeedLift} label={`♿ ${t(lang, 'liftToggle')}`} hint={t(lang, 'liftHint')} />
+                <Toggle on={travellingLate} onChange={setTravellingLate} label={`🌙 ${t(lang, 'lateToggle')}`} hint={t(lang, 'lateHint')} />
+              </div>
               <button className="btn primary big" disabled={!from || !to} onClick={() => setShown({ from, to })}>{t(lang, 'go')}</button>
             </section>
-            {plan && <PlanCard plan={plan} lang={lang} onSave={save} saved={isSaved} />}
+            {plan && <PlanCard plan={plan} lang={lang} onSave={save} saved={isSaved} needLift={needLift} onNeedLift={setNeedLift} travellingLate={travellingLate} onTravellingLate={setTravellingLate} showLate={showLate} />}
           </>
         )}
         {tab === 'saved' && (
           savedView ? (
             <>
               <div className="badge-offline">📱 {t(lang, 'savedBadge')}</div>
-              <PlanCard plan={savedView} lang={lang} />
+              <PlanCard plan={savedView} lang={lang} needLift={needLift} onNeedLift={setNeedLift} travellingLate={travellingLate} onTravellingLate={setTravellingLate} showLate={showLate} />
               <p className="small muted">{t(lang, 'savedAt')}: {saved?.savedAt ? new Date(saved.savedAt).toLocaleString('en-IN') : ''}</p>
               <button className="btn ghost" onClick={() => { localStorage.removeItem(SAVE_KEY); setSaved(null); }}>🗑 {t(lang, 'clear')}</button>
             </>
           ) : <section className="card"><p>{t(lang, 'noSaved')}</p></section>
         )}
-        {tab === 'stuck' && <Stuck lang={lang} saved={saved} />}
+        {tab === 'stuck' && <Stuck lang={lang} saved={saved} needLift={needLift} travellingLate={travellingLate} />}
       </main>
 
       <footer>

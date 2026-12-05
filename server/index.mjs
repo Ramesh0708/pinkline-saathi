@@ -32,10 +32,15 @@ function limited(ip) {
   return false;
 }
 
+const EXTRA_FB = {
+  en: ' Toilets are inside the paid area only — use them before you tap out. If you need a lift, follow lift signs or ask staff; this app does not list lift locations. Reports say the Purple–Aqua change at District Court is six floors; lifts are priority for seniors and persons with disability. If it is late, reports say PMPML buses generally ran until about 10:30 PM and autos can be scarce near 11 PM — this is not a timetable; plan your ride home before going underground.',
+  hi: ' शौचालय केवल टिकट क्षेत्र के अंदर हैं — गेट से निकलने से पहले इस्तेमाल करें। लिफ़्ट चाहिए तो संकेतों का पालन करें या स्टाफ़ से पूछें; यह ऐप लिफ़्ट की जगह नहीं बताता। रिपोर्ट के अनुसार जिला न्यायालय पर पर्पल–एक्वा बदलाव छह मंज़िल का है; लिफ़्ट ज्येष्ठ नागरिकों और दिव्यांग व्यक्तियों के लिए प्राथमिकता हैं। रात हो तो रिपोर्ट के अनुसार पीएमपीएमएल बसें आमतौर पर लगभग 10:30 तक चलती थीं और 11 बजे के आसपास ऑटो कम मिल सकते हैं — यह समय-सारणी नहीं है; भूमिगत जाने से पहले घर की सवारी पक्की करें।',
+  mr: ' स्वच्छतागृहे फक्त तिकीट क्षेत्रात आत आहेत — गेटमधून बाहेर पडण्याआधी वापरा. लिफ्ट हवी असल्यास फलक पाहा किंवा कर्मचाऱ्यांना विचारा; हे ॲप लिफ्टची जागा सांगत नाही. बातम्यांनुसार जिल्हा न्यायालयात पर्पल–ॲक्वा बदल सहा मजल्यांचा आहे; लिफ्ट ज्येष्ठ नागरिक आणि दिव्यांग व्यक्तींसाठी प्राधान्याने आहेत. रात्र झाली तर बातम्यांनुसार पीएमपीएमएल बस साधारणतः 10:30 पर्यंत चालत होत्या आणि 11 वाजता ऑटो कमी मिळू शकतात — ही वेळापत्रक नाही; भूमिगत जाण्याआधी घरी जाण्याची सवारी ठरवा.',
+};
 const FALLBACK = {
-  en: 'No connection to the assistant right now. Your saved plan is still on this phone. Change at Civil Court (District Court). You need a second QR ticket for the other network. Download both tickets before you go underground. Check exit names on site — signs may only say Exit.',
-  hi: 'अभी सहायक से कनेक्शन नहीं है। आपकी सहेजी हुई योजना इसी फ़ोन पर है। बदलाव सिविल कोर्ट (जिला न्यायालय) पर करें। दूसरे नेटवर्क के लिए दूसरा QR टिकट चाहिए। दोनों टिकट भूमिगत जाने से पहले डाउनलोड करें। बाहर निकलने का नाम साइट पर जाँचें — बोर्ड पर केवल Exit लिखा हो सकता है।',
-  mr: 'आत्ता सहाय्यकाशी कनेक्शन नाही. तुमची जतन केलेली योजना याच फोनवर आहे. बदल सिव्हिल कोर्ट (जिल्हा न्यायालय) इथे करा. दुसऱ्या नेटवर्कसाठी दुसरा QR तिकीट लागेल. दोन्ही तिकीट भूमिगत जाण्याआधी डाउनलोड करा. बाहेर पडण्याचे नाव जागेवर तपासा — फलकावर फक्त Exit असू शकते.',
+  en: 'No connection to the assistant right now. Your saved plan is still on this phone. Change at Civil Court (District Court). You need a second QR ticket for the other network. Download both tickets before you go underground. Check exit names on site — signs may only say Exit.' + EXTRA_FB.en,
+  hi: 'अभी सहायक से कनेक्शन नहीं है। आपकी सहेजी हुई योजना इसी फ़ोन पर है। बदलाव सिविल कोर्ट (जिला न्यायालय) पर करें। दूसरे नेटवर्क के लिए दूसरा QR टिकट चाहिए। दोनों टिकट भूमिगत जाने से पहले डाउनलोड करें। बाहर निकलने का नाम साइट पर जाँचें — बोर्ड पर केवल Exit लिखा हो सकता है।' + EXTRA_FB.hi,
+  mr: 'आत्ता सहाय्यकाशी कनेक्शन नाही. तुमची जतन केलेली योजना याच फोनवर आहे. बदल सिव्हिल कोर्ट (जिल्हा न्यायालय) इथे करा. दुसऱ्या नेटवर्कसाठी दुसरा QR तिकीट लागेल. दोन्ही तिकीट भूमिगत जाण्याआधी डाउनलोड करा. बाहेर पडण्याचे नाव जागेवर तपासा — फलकावर फक्त Exit असू शकते.' + EXTRA_FB.mr,
 };
 
 const SYSTEM = `You are PinkLine Saathi, a helper for getting on and off Pune Metro's Pink Line (Line 3).
@@ -44,7 +49,10 @@ Do not invent train timings, frequencies, fares, crowd levels, ridership, last-t
 If a Pink Line station is marked open:false, say it is not yet open and suggest the nearest open station from the list.
 Transfers between the Pink Line and Maha Metro change at Civil Court (District Court). Do not send riders to change at Shivajinagar Line 3; that interchange is not complete.
 When the trip crosses operators, warn that two QR codes are required, and that tickets should be downloaded before going underground, because signal is weak or missing at Civil Court, Swargate, Mandai, Shivajinagar and Kasba Peth.
-Exit signs at Civil Court, Swargate, Mandai, Kasba Peth and PCMC may say only "Exit" with no road name: tell riders to verify on site. Reports say the Purple-Aqua change at District Court is six floors and lifts can be busy (verify on site).
+Exit signs at Civil Court, Swargate, Mandai, Kasba Peth and PCMC may say only "Exit" with no road name: tell riders to check which exit leads to their road and to verify on site.
+Toilets at Pune Metro stations are inside the paid area only: tell riders to use them before tapping out (reported, Pune Mirror, 23 Jul 2025).
+Do not invent lift locations or corridors. If the rider needs a lift, tell them to follow lift signs or ask station staff. Reports say the Purple-Aqua change at District Court is six floors; riders who need a lift should use the lifts; lifts are priority for seniors and persons with disability (Indian Express, 16 Oct 2024). Verify on site.
+If the rider is travelling late, or asks about last-mile options at night: reports say PMPML buses generally ran until about 10:30 PM and autos can be scarce near 11 PM. Phrase this as reported, not as a timetable, and tell them to plan their ride home before going underground (Times of India, 12 Feb 2025).
 If you cannot answer from the provided data, say so and suggest asking station staff. Keep replies short (max 3 sentences), calm and simple, suitable for seniors.
 Reply in the rider's language (Marathi, Hindi, or English) as given by "language". For Marathi and Hindi write only in Devanagari script; never mix in Gujarati or any other script.
 Return JSON only:
@@ -69,7 +77,13 @@ function buildRequest(text, lang, plan) {
   const from = plan && byId(plan.fromId), to = plan && byId(plan.toId);
   const savedPlan = from && to ? { from: from.en, fromNetwork: from.network, to: to.en, toNetwork: to.network,
     crossesOperators: from.network !== to.network, changeAt: from.network !== to.network ? 'Civil Court (District Court)' : null } : null;
-  const user = JSON.stringify({ language: lang, riderQuestion: String(text).slice(0, 500), savedPlan, stations: stationData });
+  const user = JSON.stringify({
+    language: lang,
+    riderQuestion: String(text).slice(0, 500),
+    savedPlan,
+    riderFlags: { needLift: !!(plan && plan.needLift), travellingLate: !!(plan && plan.travellingLate) },
+    stations: stationData,
+  });
   return {
     systemInstruction: { parts: [{ text: SYSTEM }] },
     contents: [{ role: 'user', parts: [{ text: user }] }],
@@ -149,7 +163,7 @@ http.createServer(async (req, res) => {
       if (limited(ip)) return send(res, 429, { fallback: true, rateLimited: true, language: lang, spokenReply: FALLBACK[lang], warning: '' });
       if (!body.text || typeof body.text !== 'string') return send(res, 400, { error: 'text required' });
       try {
-        const g = await callGemini(body.text, lang, body.plan);
+        const g = await callGemini(body.text, lang, { ...(body.plan || {}), needLift: !!body.needLift, travellingLate: !!body.travellingLate });
         return send(res, 200, { ...g, fallback: false, model: MODEL });
       } catch (e) {
         console.error('guide fallback:', e.message);

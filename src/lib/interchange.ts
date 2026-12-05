@@ -11,6 +11,8 @@ export interface Plan {
   underground: boolean;
   steps: string[];
   notes: string[]; // verify-on-site notes
+  needLift?: boolean;
+  travellingLate?: boolean;
   savedAt?: string;
 }
 
@@ -87,6 +89,16 @@ const L = {
     hi: 'जिला न्यायालय: रिपोर्ट के अनुसार यहाँ पर्पल–एक्वा बदलाव छह मंज़िल का है और लिफ़्ट व्यस्त रह सकती है। वरिष्ठ नागरिक: लिफ़्ट के लिए स्टाफ़ से पूछें। साइट पर जाँचें।',
     mr: 'जिल्हा न्यायालय: बातम्यांनुसार इथे पर्पल–ॲक्वा बदल सहा मजल्यांचा आहे आणि लिफ्ट व्यस्त असू शकते. ज्येष्ठ नागरिक: लिफ्टसाठी कर्मचाऱ्यांना विचारा. जागेवर तपासा.',
   },
+  liftIntro: {
+    en: 'You asked for lift-first help. At each station, follow lift signs or ask staff. This app does not list lift locations.',
+    hi: 'आपने लिफ़्ट-पहले मदद मांगी है। हर स्टेशन पर लिफ़्ट के संकेत देखें या स्टाफ़ से पूछें। यह ऐप लिफ़्ट की जगह नहीं बताता।',
+    mr: 'तुम्ही लिफ्ट-आधी मदत मागितली आहे. प्रत्येक स्थानकावर लिफ्टचे फलक पाहा किंवा कर्मचाऱ्यांना विचारा. हे ॲप लिफ्टची जागा सांगत नाही.',
+  },
+  liftSix: {
+    en: 'Reports say the Purple–Aqua change at District Court is six floors. Use the lifts. Lifts are priority for seniors and persons with disability. Verify on site. This app does not list a lift location.',
+    hi: 'रिपोर्ट के अनुसार जिला न्यायालय पर पर्पल–एक्वा बदलाव छह मंज़िल का है। लिफ़्ट का उपयोग करें। लिफ़्ट ज्येष्ठ नागरिकों और दिव्यांग व्यक्तियों के लिए प्राथमिकता हैं। साइट पर जाँचें। यह ऐप लिफ़्ट की जगह नहीं बताता।',
+    mr: 'बातम्यांनुसार जिल्हा न्यायालयात पर्पल–ॲक्वा बदल सहा मजल्यांचा आहे. लिफ्ट वापरा. लिफ्ट ज्येष्ठ नागरिक आणि दिव्यांग व्यक्तींसाठी प्राधान्याने आहेत. जागेवर तपासा. हे ॲप लिफ्टची जागा सांगत नाही.',
+  },
   dcGates: {
     en: 'District Court, Pune (Pink Line) gates listed officially: Gate 01 District Court; Gate 02 MahaMetro Head Office. Verify on site.',
     hi: 'जिला न्यायालय, पुणे (पिंक लाइन) के आधिकारिक गेट: गेट 01 जिला न्यायालय; गेट 02 महामेट्रो मुख्यालय। साइट पर जाँचें।',
@@ -94,13 +106,27 @@ const L = {
   },
 };
 
-export function makePlan(fromId: string, toId: string, lang: Lang): Plan | null {
+
+function applyLift(plan: Plan, lang: Lang, needLift?: boolean): Plan {
+  if (!needLift) return { ...plan, needLift: false };
+  const steps = [...plan.steps];
+  if (plan.changeAtCivilCourt) steps.unshift(L.liftSix[lang]);
+  steps.unshift(L.liftIntro[lang]);
+  // Avoid repeating the generic six-floors note when the stronger lift step is present.
+  const notes = plan.changeAtCivilCourt
+    ? plan.notes.filter((n) => n !== L.sixFloors[lang])
+    : plan.notes;
+  return { ...plan, steps, notes, needLift: true };
+}
+
+export type PlanOpts = { needLift?: boolean };
+export function makePlan(fromId: string, toId: string, lang: Lang, opts: PlanOpts = {}): Plan | null {
   const a = byId(fromId), b = byId(toId);
   if (!a || !b) return null;
   const steps: string[] = [];
   const notes: string[] = [];
   const base = { fromId, toId, lang, changeAtCivilCourt: false, needsSecondQr: false, underground: !!(a.underground || b.underground) };
-  if (a.id === b.id) return { ...base, kind: 'same', steps: [L.same[lang]], notes };
+  if (a.id === b.id) return applyLift({ ...base, kind: 'same', steps: [L.same[lang]], notes }, lang, opts.needLift);
 
   const addExitNotes = (s: Station) => {
     if (s.exitNote) notes.push(L.exitNote(nm(s, lang))[lang]);
@@ -125,7 +151,7 @@ export function makePlan(fromId: string, toId: string, lang: Lang): Plan | null 
       steps.push(L.alightDC[lang]);
     } else steps.push(L.alight(nm(b, lang))[lang]);
     addExitNotes(b);
-    return { ...base, kind: 'pink', steps, notes };
+    return applyLift({ ...base, kind: 'pink', steps, notes }, lang, opts.needLift);
   }
 
   if (a.network === 'pink' && b.network === 'maha') {
@@ -143,7 +169,7 @@ export function makePlan(fromId: string, toId: string, lang: Lang): Plan | null 
     steps.push(L.rideMaha(nm(b, lang))[lang]);
     notes.push(L.sixFloors[lang]);
     addExitNotes(b);
-    return { ...base, kind: 'cross', changeAtCivilCourt: true, needsSecondQr: true, underground: true, steps, notes };
+    return applyLift({ ...base, kind: 'cross', changeAtCivilCourt: true, needsSecondQr: true, underground: true, steps, notes }, lang, opts.needLift);
   }
 
   if (a.network === 'maha' && b.network === 'pink') {
@@ -160,10 +186,10 @@ export function makePlan(fromId: string, toId: string, lang: Lang): Plan | null 
     notes.push(L.sixFloors[lang]);
     addExitNotes(DC());
     if (b.exitNote && b.id !== INTERCHANGE_ID) addExitNotes(b);
-    return { ...base, kind: 'cross', changeAtCivilCourt: true, needsSecondQr: true, underground: true, steps, notes };
+    return applyLift({ ...base, kind: 'cross', changeAtCivilCourt: true, needsSecondQr: true, underground: true, steps, notes }, lang, opts.needLift);
   }
 
   steps.push(L.mahaOnly[lang]);
   addExitNotes(b);
-  return { ...base, kind: 'maha', steps, notes };
+  return applyLift({ ...base, kind: 'maha', steps, notes }, lang, opts.needLift);
 }

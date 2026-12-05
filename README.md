@@ -2,7 +2,7 @@
 
 **Every app tells you the route. PinkLine Saathi gets you through the change, even when the signal drops.**
 
-An offline-first, Marathi / Hindi / English **line-change helper** for getting on and off Pune Metro's **Pink Line (Line 3)**.
+An offline-first, Marathi / Hindi / English **line-change helper** for getting on and off Pune Metro's **Pink Line (Line 3)**. It stays with you from platform to doorstep.
 Built solo by Ramesh Choudhary on hack day at **Build with Gemini: Pune Metro Edition (GDG Pune), 5 Dec 2026**.
 Theme: **Urban Mobility**.
 
@@ -17,6 +17,8 @@ Theme: **Urban Mobility**.
 - Ticket app / WhatsApp booking has crashed, debiting money without a ticket. — Free Press Journal, 6 Oct 2025
 - Exit signs often say only "Exit", with no road name. — Times of India, 24 Jun 2025
 - Changing Purple–Aqua at District Court is reported as six floors; lifts meant for seniors / PwD get taken by others. — Indian Express, 16 Oct 2024
+- Toilets at Pune Metro stations are inside the paid area only, so riders have to use them before tapping out. — Pune Mirror, 23 Jul 2025
+- After the last metro, last-mile options can be scarce: reports said PMPML buses generally ran until about 10:30 PM, and autos can be hard to find near 11 PM. — Times of India, 12 Feb 2025
 
 ## What it does
 
@@ -30,6 +32,9 @@ Theme: **Urban Mobility**.
 4. **Works in airplane mode**: a service worker caches the app shell, so the app and the saved plan open offline.
 5. **I'm stuck**: type or speak (Web Speech API, `mr-IN` / `hi-IN` / `en-IN`). The server calls Gemini (`gemini-3.5-flash-lite`, on Vertex AI via the Cloud Run service account, or the Gemini API key as a secondary path), grounded **only** in the app's station list, interchange rules and your saved plan, with a 9 s timeout. If Gemini or the network fails, a canned offline answer is shown in your language.
 6. **Exit notes**, each marked **verify on site**.
+7. **Before you exit**: a reminder that toilets are inside the paid area only, plus the exit-name caution.
+8. **Need the lift** toggle: lift-first wording for seniors and accessibility. It never invents lift locations. For the Civil Court change it notes the reported six-floor Purple–Aqua transfer and that lifts are priority for seniors and PwD.
+9. **Travelling late** (or after 9:30 PM on the device): a reported last-mile warning — not a timetable — to plan the ride home before going underground.
 
 ## Screenshots
 

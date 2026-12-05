@@ -21,6 +21,16 @@ const en: Dict = {
   verify: 'verify on site', limits: 'Only uses station data in this app. No timings, fares or crowd numbers are invented.',
   noShivaji: 'Shivaji Nagar (Line 3) interchange is not open yet. Do not change there.',
   savedAt: 'Saved', sources: 'Sources',
+  story: 'Stays with you from platform to doorstep.',
+  liftToggle: 'Need the lift',
+  liftHint: 'Lift-first steps for seniors and accessibility. This app does not list lift locations.',
+  lateToggle: 'Travelling late',
+  lateHint: 'Show a last-mile warning for late evening.',
+  exitTitle: 'Before you exit',
+  exitToilet: 'Toilets are inside the paid area only. Use them before you tap out.',
+  exitRoad: 'Then check which exit leads to your road. Signs may only say “Exit”, with no road name — verify on site.',
+  lateTitle: 'Late night: plan your ride home',
+  lateBody: 'Reports say PMPML buses generally ran until about 10:30 PM, and autos can be scarce near 11 PM. This is not a timetable. Plan your ride home before you go underground.',
 };
 const hi: Dict = {
   tagline: 'हर ऐप रास्ता बताता है। PinkLine Saathi आपको लाइन बदलवाता है, सिग्नल न हो तब भी।',
@@ -37,6 +47,16 @@ const hi: Dict = {
   verify: 'साइट पर जाँचें', limits: 'सिर्फ़ इस ऐप के स्टेशन डेटा का उपयोग। कोई समय, किराया या भीड़ के आँकड़े नहीं गढ़े जाते।',
   noShivaji: 'शिवाजी नगर (लाइन 3) इंटरचेंज अभी खुला नहीं है। वहाँ न बदलें।',
   savedAt: 'सहेजा', sources: 'स्रोत',
+  story: 'प्लेटफ़ॉर्म से घर के द्वार तक आपके साथ।',
+  liftToggle: 'लिफ़्ट चाहिए',
+  liftHint: 'ज्येष्ठ नागरिक और सुगम्यता के लिए लिफ़्ट-पहले कदम। यह ऐप लिफ़्ट की जगह नहीं बताता।',
+  lateToggle: 'रात का सफ़र',
+  lateHint: 'देर शाम की अंतिम दूरी के लिए चेतावनी दिखाएँ।',
+  exitTitle: 'बाहर निकलने से पहले',
+  exitToilet: 'शौचालय केवल टिकट क्षेत्र (पेड एरिया) के अंदर हैं। गेट से बाहर निकलने से पहले इस्तेमाल करें।',
+  exitRoad: 'फिर देखें कि कौन-सा एग्ज़िट आपकी सड़क पर जाता है। बोर्ड पर केवल “Exit” लिखा हो सकता है, सड़क का नाम नहीं — साइट पर जाँचें।',
+  lateTitle: 'रात को: घर की सवारी पहले पक्की करें',
+  lateBody: 'रिपोर्ट के अनुसार पीएमपीएमएल बसें आमतौर पर लगभग रात 10:30 तक चलती थीं, और 11 बजे के आसपास ऑटो कम मिल सकते हैं। यह समय-सारणी नहीं है। भूमिगत जाने से पहले घर की सवारी पक्की कर लें।',
 };
 const mr: Dict = {
   tagline: 'प्रत्येक ॲप मार्ग सांगतो. PinkLine Saathi तुम्हाला लाइन बदलायला मदत करतो, सिग्नल नसला तरी.',
@@ -53,6 +73,16 @@ const mr: Dict = {
   verify: 'जागेवर तपासा', limits: 'फक्त या ॲपमधील स्थानक माहिती वापरतो. वेळा, भाडे किंवा गर्दीचे आकडे बनवले जात नाहीत.',
   noShivaji: 'शिवाजी नगर (लाइन 3) इंटरचेंज अजून सुरू नाही. तिथे बदलू नका.',
   savedAt: 'जतन', sources: 'स्रोत',
+  story: 'प्लॅटफॉर्मपासून घराच्या दारापर्यंत तुमच्या सोबत.',
+  liftToggle: 'लिफ्ट हवी',
+  liftHint: 'ज्येष्ठ नागरिक आणि सुगमतेसाठी लिफ्ट-आधी पायऱ्या. हे ॲप लिफ्टची जागा सांगत नाही.',
+  lateToggle: 'रात्रीचा प्रवास',
+  lateHint: 'रात्रीच्या शेवटच्या टप्प्यासाठी सूचना दाखवा.',
+  exitTitle: 'बाहेर पडण्याआधी',
+  exitToilet: 'स्वच्छतागृहे फक्त तिकीट क्षेत्रात (पेड एरिया) आत आहेत. गेटमधून बाहेर पडण्याआधी वापरा.',
+  exitRoad: 'मग पाहा कोणत्या एक्झिटने तुमच्या रस्त्यावर जाता येते. फलकावर फक्त “Exit” असू शकते, रस्त्याचे नाव नाही — जागेवर तपासा.',
+  lateTitle: 'रात्री: घरी जाण्याची सवारी आधी ठरवा',
+  lateBody: 'बातम्यांनुसार पीएमपीएमएल बस साधारणतः रात्री सुमारे 10:30 पर्यंत चालत होत्या, आणि 11 वाजता ऑटो कमी मिळू शकतात. ही वेळापत्रक नाही. भूमिगत जाण्याआधी घरी जाण्याची सवारी ठरवून ठेवा.',
 };
 export const DICTS: Record<Lang, Dict> = { en, hi, mr };
 export const t = (lang: Lang, key: string) => DICTS[lang][key] ?? en[key] ?? key;
