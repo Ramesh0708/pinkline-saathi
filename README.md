@@ -1,0 +1,68 @@
+# PinkLine Saathi · पिंक लाइन साथी
+
+**Every app tells you the route. PinkLine Saathi gets you through the change, even when the signal drops.**
+
+An offline-first, Marathi / Hindi / English **line-change helper** for getting on and off Pune Metro's **Pink Line (Line 3)**.
+Built solo by Ramesh Choudhary on hack day at **Build with Gemini: Pune Metro Edition (GDG Pune), 5 Dec 2026**.
+Theme: **Urban Mobility**.
+
+- Live (Cloud Run): _see repo description_
+- Stack: React + TypeScript + Vite, a tiny Node server, Gemini API (`gemini-3.5-flash-lite`), Google Cloud Run (asia-south1)
+
+## The problem (sourced)
+
+- The Shivajinagar Line 3 interchange is still incomplete (as of 4 Dec 2026), so transfers go via Civil Court (District Court). — Times of India, 4 Dec 2026
+- Maha Metro (Purple / Aqua) and the Pink Line use separate fare systems, so riders scan **two QR codes**; a single QR was promised in about three months. — Times of India, 15 Nov 2026
+- Underground at Civil Court, Swargate, Mandai, Shivajinagar and Kasba Peth, signal is weak or gone, so app and UPI tickets fail. — Hindustan Times, 11 Nov 2025; Times of India, 7 Sep 2026
+- Ticket app / WhatsApp booking has crashed, debiting money without a ticket. — Free Press Journal, 6 Oct 2025
+- Exit signs often say only "Exit", with no road name. — Times of India, 24 Jun 2025
+- Changing Purple–Aqua at District Court is reported as six floors; lifts meant for seniors / PwD get taken by others. — Indian Express, 16 Oct 2024
+
+## What it does
+
+1. **Pick from / to** (23 Pink Line stations with open / not-open flags, plus Maha Metro stations named in sourced reports).
+2. **Local, deterministic change logic** (no network needed):
+   - Pink ↔ Maha Metro: change at **Civil Court (District Court)** — never at Shivaji Nagar Line 3 (not open).
+   - **Second-QR warning** whenever the trip crosses the two fare systems.
+   - Step-by-step instructions in **Marathi, Hindi or English**, with read-aloud (`speechSynthesis`).
+   - Not-yet-open Pink Line stops: says so and suggests the nearest open stop (guidance, not an official diversion).
+3. **Save before you go down**: the plan is stored in `localStorage` with a reminder to download both QR tickets before going underground.
+4. **Works in airplane mode**: a service worker caches the app shell, so the app and the saved plan open offline.
+5. **I'm stuck**: type or speak (Web Speech API, `mr-IN` / `hi-IN` / `en-IN`). The server calls Gemini, grounded **only** in the app's station list, interchange rules and your saved plan, with a 9 s timeout. If Gemini or the network fails, a canned offline answer is shown in your language.
+6. **Exit notes**, each marked **verify on site**.
+
+## Data and limits
+
+- Pink Line station list: [punerimetro.in station list](https://www.punerimetro.in/route/station-list); open/closed flags per ET Infra reporting, 26 Nov 2026.
+- It does **not** invent timings, frequencies, fares, crowd numbers, last-train times or station layouts. Station-specific exit / lift notes are marked "verify on site".
+- Not an official Maha Metro or PMRDA / Pune IT City Metro app.
+
+## Run locally
+
+```bash
+npm install
+npm run build
+GEMINI_API_KEY=your_key npm start   # http://localhost:8080
+# dev UI with hot reload (proxying /api to :8080): npm run dev
+```
+
+Requires Node 24 (the server imports the shared station data from `src/data/stations.ts` using Node's built-in type stripping).
+
+## Deploy to Cloud Run
+
+```bash
+gcloud run deploy pinkline-saathi --source . --region asia-south1 \
+  --allow-unauthenticated --max-instances 2 --min-instances 0 \
+  --set-env-vars GEMINI_API_KEY=...   # or --set-secrets
+```
+
+Buildpacks run `npm run gcp-build` (Vite build) and `npm start`.
+
+## Security
+
+- The Gemini API key lives **only** on the server (Cloud Run env var). It is never sent to the browser or committed.
+- `/api/guide` has a simple per-IP rate limit (8 requests / minute) and a 9 s Gemini timeout.
+
+## License
+
+MIT

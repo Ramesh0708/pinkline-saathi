@@ -1,0 +1,241 @@
+import { useEffect, useMemo, useState } from 'react';
+import { PINK, MAHA, byId, type Station } from './data/stations';
+import { LANGS, t, type Lang } from './lib/i18n';
+import { makePlan, type Plan } from './lib/interchange';
+import { offlineFallback } from './lib/offlineFallback';
+
+const SAVE_KEY = 'pinkline-saathi:plan';
+type Tab = 'plan' | 'saved' | 'stuck';
+
+function loadSaved(): Plan | null {
+  try { return JSON.parse(localStorage.getItem(SAVE_KEY) || 'null'); } catch { return null; }
+}
+const nm = (s: Station, lang: Lang) => (lang === 'en' ? s.en : s[lang]);
+
+function speak(text: string, lang: Lang) {
+  if (!('speechSynthesis' in window)) return;
+  speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(text);
+  u.lang = LANGS.find((l) => l.id === lang)!.speech;
+  u.rate = 0.9;
+  speechSynthesis.speak(u);
+}
+
+function StationSelect({ label, value, onChange, lang }: { label: string; value: string; onChange: (v: string) => void; lang: Lang }) {
+  return (
+    <label className="field">
+      <span className="field-label">{label}</span>
+      <select value={value} onChange={(e) => onChange(e.target.value)}>
+        <option value="">{t(lang, 'pick')}</option>
+        <optgroup label={t(lang, 'pink')}>
+          {PINK.map((s) => (
+            <option key={s.id} value={s.id}>{nm(s, lang)}{s.open ? '' : ` — ${t(lang, 'notOpen')}`}</option>
+          ))}
+        </optgroup>
+        <optgroup label={t(lang, 'maha')}>
+          {MAHA.map((s) => <option key={s.id} value={s.id}>{nm(s, lang)}</option>)}
+        </optgroup>
+      </select>
+    </label>
+  );
+}
+
+function PlanCard({ plan, lang, onSave, saved }: { plan: Plan; lang: Lang; onSave?: () => void; saved?: boolean }) {
+  const a = byId(plan.fromId)!, b = byId(plan.toId)!;
+  const speakAll = () => speak([
+    plan.changeAtCivilCourt ? t(lang, 'change') : '',
+    plan.needsSecondQr ? t(lang, 'qrTitle') : '',
+    ...plan.steps,
+  ].filter(Boolean).join('. '), lang);
+  return (
+    <section className="card result" aria-live="polite">
+      <div className="route">
+        <span className={`dot ${a.network}`} />{nm(a, lang)}
+        <span className="arrow">→</span>
+        <span className={`dot ${b.network}`} />{nm(b, lang)}
+      </div>
+      <div className={`banner ${plan.changeAtCivilCourt ? 'change' : 'nochange'}`}>
+        {plan.changeAtCivilCourt ? `🔁 ${t(lang, 'change')}` : `✅ ${t(lang, 'noChange')}`}
+      </div>
+      {plan.needsSecondQr && (
+        <div className="warn qr">
+          <strong>🎫🎫 {t(lang, 'qrTitle')}</strong>
+          <p>{t(lang, 'qrBody')}</p>
+        </div>
+      )}
+      {(plan.needsSecondQr || plan.underground) && (
+        <div className="warn dl">
+          <strong>📶✖ {t(lang, 'dlTitle')}</strong>
+          <p>{t(lang, 'dlBody')}</p>
+        </div>
+      )}
+      <ol className="steps">
+        {plan.steps.map((s, i) => <li key={i}>{s}</li>)}
+      </ol>
+      {(plan.kind === 'cross' || plan.kind === 'pink') && <p className="small muted">⚠ {t(lang, 'noShivaji')}</p>}
+      {plan.notes.length > 0 && (
+        <div className="notes">
+          {plan.notes.map((n, i) => <p key={i}><span className="tag">{t(lang, 'verify')}</span> {n}</p>)}
+        </div>
+      )}
+      <div className="row">
+        <button className="btn ghost" onClick={speakAll}>🔊 {t(lang, 'listen')}</button>
+        {onSave && (
+          <button className={`btn primary ${saved ? 'done' : ''}`} onClick={onSave}>
+            {saved ? t(lang, 'saved') : `⬇ ${t(lang, 'save')}`}
+          </button>
+        )}
+      </div>
+    </section>
+  );
+}
+
+function Stuck({ lang, saved }: { lang: Lang; saved: Plan | null }) {
+  const [q, setQ] = useState('');
+  const [ans, setAns] = useState<{ text: string; warning?: string; fallback?: boolean } | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [listening, setListening] = useState(false);
+  const SR: any = (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
+
+  const listen = () => {
+    if (!SR) return;
+    const r = new SR();
+    r.lang = LANGS.find((l) => l.id === lang)!.speech;
+    r.interimResults = false;
+    r.onresult = (e: any) => setQ(e.results[0][0].transcript);
+    r.onend = () => setListening(false);
+    r.onerror = () => setListening(false);
+    setListening(true);
+    r.start();
+  };
+
+  const ask = async () => {
+    if (!q.trim()) return;
+    setBusy(true); setAns(null);
+    const fb = () => setAns({ text: offlineFallback(lang, saved?.changeAtCivilCourt ?? true), fallback: true });
+    if (!navigator.onLine) { fb(); setBusy(false); return; }
+    try {
+      const ctrl = new AbortController();
+      const timer = setTimeout(() => ctrl.abort(), 11000);
+      const res = await fetch('/api/guide', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' }, signal: ctrl.signal,
+        body: JSON.stringify({ text: q, lang, plan: saved ? { fromId: saved.fromId, toId: saved.toId } : null }),
+      });
+      clearTimeout(timer);
+      const j = await res.json();
+      if (j && j.spokenReply) {
+        setAns({ text: j.spokenReply, warning: j.warning, fallback: !!j.fallback });
+        speak(j.spokenReply, lang);
+      } else fb();
+    } catch { fb(); }
+    setBusy(false);
+  };
+
+  return (
+    <section className="card">
+      <p className="muted">{t(lang, 'stuckHint')}</p>
+      <textarea value={q} onChange={(e) => setQ(e.target.value)} rows={3} placeholder="…" />
+      <div className="row">
+        {SR && <button className={`btn ghost ${listening ? 'live' : ''}`} onClick={listen}>🎤 {t(lang, 'speak')}</button>}
+        <button className="btn primary" onClick={ask} disabled={busy}>{busy ? t(lang, 'thinking') : t(lang, 'send')}</button>
+      </div>
+      {ans && (
+        <div className="answer">
+          {ans.fallback && <p className="tag off">{t(lang, 'fallbackNote')}</p>}
+          <p>{ans.text}</p>
+          {ans.warning && <p className="warn-inline">⚠ {ans.warning}</p>}
+          <button className="btn ghost" onClick={() => speak(ans.text, lang)}>🔊 {t(lang, 'listen')}</button>
+        </div>
+      )}
+    </section>
+  );
+}
+
+export default function App() {
+  const [lang, setLang] = useState<Lang>(() => (localStorage.getItem('pls:lang') as Lang) || 'mr');
+  const [tab, setTab] = useState<Tab>(() => (loadSaved() && !navigator.onLine ? 'saved' : 'plan'));
+  const [from, setFrom] = useState('');
+  const [to, setTo] = useState('');
+  const [shown, setShown] = useState<{ from: string; to: string } | null>(null);
+  const [saved, setSaved] = useState<Plan | null>(loadSaved);
+  const [online, setOnline] = useState(navigator.onLine);
+
+  useEffect(() => { localStorage.setItem('pls:lang', lang); document.documentElement.lang = lang; }, [lang]);
+  useEffect(() => {
+    const on = () => setOnline(true), off = () => setOnline(false);
+    addEventListener('online', on); addEventListener('offline', off);
+    return () => { removeEventListener('online', on); removeEventListener('offline', off); };
+  }, []);
+
+  const plan = useMemo(() => (shown ? makePlan(shown.from, shown.to, lang) : null), [shown, lang]);
+  // Saved plan re-rendered in current language from stored station ids (works offline: pure local logic).
+  const savedView = useMemo(() => (saved ? makePlan(saved.fromId, saved.toId, lang) : null), [saved, lang]);
+  const isSaved = !!(plan && saved && saved.fromId === plan.fromId && saved.toId === plan.toId);
+
+  const save = () => {
+    if (!plan) return;
+    const p = { ...plan, savedAt: new Date().toISOString() };
+    localStorage.setItem(SAVE_KEY, JSON.stringify(p));
+    setSaved(p);
+  };
+
+  return (
+    <div className="app">
+      <header className="top">
+        <div className="brand">
+          <span className="logo">🚇</span>
+          <div>
+            <h1>PinkLine Saathi</h1>
+            <p className="sub">पिंक लाइन साथी · Pune Metro Line 3</p>
+          </div>
+          <span className={`net ${online ? 'on' : 'off'}`}>{online ? t(lang, 'online') : t(lang, 'offline')}</span>
+        </div>
+        <div className="langs" role="group" aria-label="Language">
+          {LANGS.map((l) => (
+            <button key={l.id} className={lang === l.id ? 'active' : ''} onClick={() => setLang(l.id)}>{l.label}</button>
+          ))}
+        </div>
+      </header>
+
+      <nav className="tabs">
+        {(['plan', 'saved', 'stuck'] as Tab[]).map((k) => (
+          <button key={k} className={tab === k ? 'active' : ''} onClick={() => setTab(k)}>
+            {k === 'plan' ? '🧭 ' : k === 'saved' ? '💾 ' : '🆘 '}{t(lang, k === 'plan' ? 'tabPlan' : k === 'saved' ? 'tabSaved' : 'tabStuck')}
+            {k === 'saved' && saved ? ' •' : ''}
+          </button>
+        ))}
+      </nav>
+
+      <main>
+        {tab === 'plan' && (
+          <>
+            <p className="tagline">{t(lang, 'tagline')}</p>
+            <section className="card">
+              <StationSelect label={t(lang, 'from')} value={from} onChange={setFrom} lang={lang} />
+              <button className="swap" onClick={() => { setFrom(to); setTo(from); }} aria-label={t(lang, 'swap')}>⇅</button>
+              <StationSelect label={t(lang, 'to')} value={to} onChange={setTo} lang={lang} />
+              <button className="btn primary big" disabled={!from || !to} onClick={() => setShown({ from, to })}>{t(lang, 'go')}</button>
+            </section>
+            {plan && <PlanCard plan={plan} lang={lang} onSave={save} saved={isSaved} />}
+          </>
+        )}
+        {tab === 'saved' && (
+          savedView ? (
+            <>
+              <div className="badge-offline">📱 {t(lang, 'savedBadge')}</div>
+              <PlanCard plan={savedView} lang={lang} />
+              <p className="small muted">{t(lang, 'savedAt')}: {saved?.savedAt ? new Date(saved.savedAt).toLocaleString('en-IN') : ''}</p>
+              <button className="btn ghost" onClick={() => { localStorage.removeItem(SAVE_KEY); setSaved(null); }}>🗑 {t(lang, 'clear')}</button>
+            </>
+          ) : <section className="card"><p>{t(lang, 'noSaved')}</p></section>
+        )}
+        {tab === 'stuck' && <Stuck lang={lang} saved={saved} />}
+      </main>
+
+      <footer>
+        <p>{t(lang, 'limits')}</p>
+        <p>Built at Build with Gemini: Pune Metro Edition (GDG Pune) · Gemini API · Cloud Run · <a href="https://github.com/Ramesh0708/pinkline-saathi">GitHub</a></p>
+      </footer>
+    </div>
+  );
+}
