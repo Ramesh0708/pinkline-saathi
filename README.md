@@ -6,7 +6,7 @@ An offline-first, Marathi / Hindi / English **line-change helper** for getting o
 Built solo by Ramesh Choudhary on hack day at **Build with Gemini: Pune Metro Edition (GDG Pune), 5 Dec 2026**.
 Theme: **Urban Mobility**.
 
-- Live (Cloud Run): https://pinkline-saathi-888889982247.asia-south1.run.app
+- Live (Cloud Run): https://pinkline-saathi-814509898859.asia-south1.run.app
 - Stack: React + TypeScript + Vite, a tiny Node server, Gemini API (`gemini-3.5-flash-lite`), Google Cloud Run (asia-south1)
 
 ## The problem (sourced)
@@ -59,14 +59,16 @@ Requires Node 24 (the server imports the shared station data from `src/data/stat
 ```bash
 gcloud run deploy pinkline-saathi --source . --region asia-south1 \
   --allow-unauthenticated --max-instances 2 --min-instances 0 \
-  --set-env-vars GEMINI_API_KEY=...   # or --set-secrets
+  --set-env-vars VERTEX_PROJECT=YOUR_PROJECT,VERTEX_LOCATION=asia-south1
 ```
+
+The Cloud Run service account needs `roles/aiplatform.user`. A Gemini API key (`GEMINI_API_KEY`) is an optional fallback, not required when Vertex AI is available.
 
 Buildpacks run `npm run gcp-build` (Vite build) and `npm start`.
 
 ## Security
 
-- The Gemini API key lives **only** on the server (Cloud Run env var). It is never sent to the browser or committed.
+- Gemini is called **only** on the server (Vertex AI via the Cloud Run service account, or an optional `GEMINI_API_KEY`). Nothing is sent to the browser or committed.
 - `/api/guide` has a simple rate limit (8 requests / minute per client, IPv6 grouped by /48, plus a global 60 / minute cap) and a 9 s Gemini timeout.
 
 ## License
