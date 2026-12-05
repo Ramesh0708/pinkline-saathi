@@ -1,5 +1,6 @@
 import { PINK, byId, INTERCHANGE_ID, type Station } from '../data/stations';
 import type { Lang } from './i18n';
+import { dcLiftStep } from './layoutCard';
 
 export interface Plan {
   fromId: string;
@@ -84,20 +85,20 @@ const L = {
     hi: `${st}: बाहर निकलने के बोर्ड पर केवल "Exit" लिखा हो सकता है, सड़क का नाम नहीं। साइट पर जाँचें।`,
     mr: `${st}: बाहेर पडण्याच्या फलकावर फक्त "Exit" असू शकते, रस्त्याचे नाव नाही. जागेवर तपासा.`,
   }),
-  sixFloors: {
-    en: 'District Court: reports say the Purple–Aqua change here is six floors and lifts can be busy. Seniors: ask staff for the lift. Verify on site.',
-    hi: 'जिला न्यायालय: रिपोर्ट के अनुसार यहाँ पर्पल–एक्वा बदलाव छह मंज़िल का है और लिफ़्ट व्यस्त रह सकती है। वरिष्ठ नागरिक: लिफ़्ट के लिए स्टाफ़ से पूछें। साइट पर जाँचें।',
-    mr: 'जिल्हा न्यायालय: बातम्यांनुसार इथे पर्पल–ॲक्वा बदल सहा मजल्यांचा आहे आणि लिफ्ट व्यस्त असू शकते. ज्येष्ठ नागरिक: लिफ्टसाठी कर्मचाऱ्यांना विचारा. जागेवर तपासा.',
+  depthNote: {
+    en: 'Civil Court (reported): Maha Metro Purple Line platform is about 33 m (108 ft) deep, "three floors down"; the Aqua Line platform is elevated; the Pink Line link is a ~150 m foot overbridge. District Court (Line 3) initially has only one staircase. Seniors: ask staff for the lift. Verify on site.',
+    hi: 'सिविल कोर्ट (रिपोर्ट के अनुसार): महा मेट्रो पर्पल लाइन का प्लेटफ़ॉर्म लगभग 33 मीटर (108 फ़ीट) गहरा है, "तीन मंज़िल नीचे"; एक्वा लाइन का प्लेटफ़ॉर्म ऊँचाई पर है; पिंक लाइन से जुड़ाव लगभग 150 मीटर का पैदल ओवरब्रिज है। जिला न्यायालय (लाइन 3) में शुरुआत में सिर्फ़ एक सीढ़ी है। वरिष्ठ नागरिक: लिफ़्ट के लिए स्टाफ़ से पूछें। साइट पर जाँचें।',
+    mr: 'सिव्हिल कोर्ट (बातम्यांनुसार): महा मेट्रो पर्पल लाइनचा प्लॅटफॉर्म सुमारे 33 मीटर (108 फूट) खोल आहे, "तीन मजले खाली"; ॲक्वा लाइनचा प्लॅटफॉर्म उंचावर आहे; पिंक लाइनशी जोडणी सुमारे 150 मीटरचा पादचारी पूल आहे. जिल्हा न्यायालयात (लाइन 3) सुरुवातीला फक्त एक जिना आहे. ज्येष्ठ नागरिक: लिफ्टसाठी कर्मचाऱ्यांना विचारा. जागेवर तपासा.',
   },
   liftIntro: {
-    en: 'You asked for lift-first help. At each station, follow lift signs or ask staff. This app does not list lift locations.',
-    hi: 'आपने लिफ़्ट-पहले मदद मांगी है। हर स्टेशन पर लिफ़्ट के संकेत देखें या स्टाफ़ से पूछें। यह ऐप लिफ़्ट की जगह नहीं बताता।',
-    mr: 'तुम्ही लिफ्ट-आधी मदत मागितली आहे. प्रत्येक स्थानकावर लिफ्टचे फलक पाहा किंवा कर्मचाऱ्यांना विचारा. हे ॲप लिफ्टची जागा सांगत नाही.',
+    en: 'You asked for lift-first help. Official lift numbers are shown for Pink Line stations. On Maha Metro, follow lift signs or ask staff.',
+    hi: 'आपने लिफ़्ट-पहले मदद मांगी है। पिंक लाइन स्टेशनों के आधिकारिक लिफ़्ट नंबर दिखाए गए हैं। महा मेट्रो पर लिफ़्ट के संकेत देखें या स्टाफ़ से पूछें।',
+    mr: 'तुम्ही लिफ्ट-आधी मदत मागितली आहे. पिंक लाइन स्थानकांचे अधिकृत लिफ्ट क्रमांक दाखवले आहेत. महा मेट्रोवर लिफ्टचे फलक पाहा किंवा कर्मचाऱ्यांना विचारा.',
   },
-  liftSix: {
-    en: 'Reports say the Purple–Aqua change at District Court is six floors. Use the lifts. Lifts are priority for seniors and persons with disability. Verify on site. This app does not list a lift location.',
-    hi: 'रिपोर्ट के अनुसार जिला न्यायालय पर पर्पल–एक्वा बदलाव छह मंज़िल का है। लिफ़्ट का उपयोग करें। लिफ़्ट ज्येष्ठ नागरिकों और दिव्यांग व्यक्तियों के लिए प्राथमिकता हैं। साइट पर जाँचें। यह ऐप लिफ़्ट की जगह नहीं बताता।',
-    mr: 'बातम्यांनुसार जिल्हा न्यायालयात पर्पल–ॲक्वा बदल सहा मजल्यांचा आहे. लिफ्ट वापरा. लिफ्ट ज्येष्ठ नागरिक आणि दिव्यांग व्यक्तींसाठी प्राधान्याने आहेत. जागेवर तपासा. हे ॲप लिफ्टची जागा सांगत नाही.',
+  liftDepth: {
+    en: 'Reported: Maha Metro Civil Court platform is about 33 m (108 ft) deep, "three floors down", and the Pink Line link is a ~150 m foot overbridge. Use the lifts; they are priority for seniors and persons with disability. Verify on site.',
+    hi: 'रिपोर्ट के अनुसार: महा मेट्रो सिविल कोर्ट का प्लेटफ़ॉर्म लगभग 33 मीटर (108 फ़ीट) गहरा है, "तीन मंज़िल नीचे", और पिंक लाइन से जुड़ाव लगभग 150 मीटर का पैदल ओवरब्रिज है। लिफ़्ट का उपयोग करें; लिफ़्ट ज्येष्ठ नागरिकों और दिव्यांग व्यक्तियों के लिए प्राथमिकता हैं। साइट पर जाँचें।',
+    mr: 'बातम्यांनुसार: महा मेट्रो सिव्हिल कोर्टचा प्लॅटफॉर्म सुमारे 33 मीटर (108 फूट) खोल आहे, "तीन मजले खाली", आणि पिंक लाइनशी जोडणी सुमारे 150 मीटरचा पादचारी पूल आहे. लिफ्ट वापरा; लिफ्ट ज्येष्ठ नागरिक आणि दिव्यांग व्यक्तींसाठी प्राधान्याने आहेत. जागेवर तपासा.',
   },
   dcGates: {
     en: 'District Court, Pune (Pink Line) gates listed officially: Gate 01 District Court; Gate 02 MahaMetro Head Office. Verify on site.',
@@ -107,14 +108,32 @@ const L = {
 };
 
 
+// Does this trip pass through District Court on the Pink Line side, and are we leaving or entering the station?
+function dcLiftMode(plan: Plan): 'exit' | 'enter' | null {
+  const a = plan.fromId, b = plan.toId;
+  if (plan.kind === 'pink') return b === INTERCHANGE_ID ? 'exit' : a === INTERCHANGE_ID ? 'enter' : null;
+  if (plan.kind === 'cross') {
+    if (byId(a)!.network === 'pink') return 'exit'; // Pink Line -> Maha Metro: leave the Pink Line at District Court
+    return b === INTERCHANGE_ID ? null : 'enter'; // Maha Metro -> Pink Line: enter the Pink Line at District Court
+  }
+  return null;
+}
+
 function applyLift(plan: Plan, lang: Lang, needLift?: boolean): Plan {
   if (!needLift) return { ...plan, needLift: false };
   const steps = [...plan.steps];
-  if (plan.changeAtCivilCourt) steps.unshift(L.liftSix[lang]);
+  // Concrete District Court (Pink Line) lift steps from the operator's station page, placed where they happen.
+  const dcMode = dcLiftMode(plan);
+  const dcStep = dcMode ? dcLiftStep(dcMode, lang) : null;
+  if (dcMode && dcStep) {
+    const anchor = dcMode === 'exit' ? steps.indexOf(L.alightDC[lang]) : steps.indexOf(L.exitMaha[lang]);
+    steps.splice(anchor >= 0 ? anchor + 1 : 0, 0, dcStep);
+  }
+  if (plan.changeAtCivilCourt) steps.unshift(L.liftDepth[lang]);
   steps.unshift(L.liftIntro[lang]);
-  // Avoid repeating the generic six-floors note when the stronger lift step is present.
+  // Avoid repeating the generic Civil Court depth note when the stronger lift step is present.
   const notes = plan.changeAtCivilCourt
-    ? plan.notes.filter((n) => n !== L.sixFloors[lang])
+    ? plan.notes.filter((n) => n !== L.depthNote[lang])
     : plan.notes;
   return { ...plan, steps, notes, needLift: true };
 }
@@ -167,7 +186,7 @@ export function makePlan(fromId: string, toId: string, lang: Lang, opts: PlanOpt
     steps.push(L.exitPink[lang]);
     steps.push(L.enterMaha[lang]);
     steps.push(L.rideMaha(nm(b, lang))[lang]);
-    notes.push(L.sixFloors[lang]);
+    notes.push(L.depthNote[lang]);
     addExitNotes(b);
     return applyLift({ ...base, kind: 'cross', changeAtCivilCourt: true, needsSecondQr: true, underground: true, steps, notes }, lang, opts.needLift);
   }
@@ -183,7 +202,7 @@ export function makePlan(fromId: string, toId: string, lang: Lang, opts: PlanOpt
         if (alt) steps.push(L.alight(nm(alt, lang))[lang]);
       } else steps.push(L.alight(nm(b, lang))[lang]);
     }
-    notes.push(L.sixFloors[lang]);
+    notes.push(L.depthNote[lang]);
     addExitNotes(DC());
     if (b.exitNote && b.id !== INTERCHANGE_ID) addExitNotes(b);
     return applyLift({ ...base, kind: 'cross', changeAtCivilCourt: true, needsSecondQr: true, underground: true, steps, notes }, lang, opts.needLift);

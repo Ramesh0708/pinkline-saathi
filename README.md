@@ -16,7 +16,7 @@ Theme: **Urban Mobility**.
 - Underground at Civil Court, Swargate, Mandai, Shivajinagar and Kasba Peth, signal is weak or gone, so app and UPI tickets fail. — Hindustan Times, 11 Nov 2025; Times of India, 7 Sep 2026
 - Ticket app / WhatsApp booking has crashed, debiting money without a ticket. — Free Press Journal, 6 Oct 2025
 - Exit signs often say only "Exit", with no road name. — Times of India, 24 Jun 2025
-- Changing Purple–Aqua at District Court is reported as six floors; lifts meant for seniors / PwD get taken by others. — Indian Express, 16 Oct 2024
+- Maha Metro Civil Court Purple Line platform is reported ~33 m (108 ft) deep, "three floors down" (Indian Express 19 Jan 2023; TOI 11 Aug 2023); Aqua Line platform is elevated; the Pink Line link is a reported ~150 m foot overbridge and District Court (Line 3) initially has one staircase (FPJ 3 Nov 2026). Lifts are priority for seniors / PwD.
 - Toilets at Pune Metro stations are inside the paid area only, so riders have to use them before tapping out. — Pune Mirror, 23 Jul 2025
 - After the last metro, last-mile options can be scarce: reports said PMPML buses generally ran until about 10:30 PM, and autos can be hard to find near 11 PM. — Times of India, 12 Feb 2025
 
@@ -33,7 +33,7 @@ Theme: **Urban Mobility**.
 5. **I'm stuck**: type or speak (Web Speech API, `mr-IN` / `hi-IN` / `en-IN`). The server calls Gemini (`gemini-3.5-flash-lite`, on Vertex AI via the Cloud Run service account, or the Gemini API key as a secondary path), grounded **only** in the app's station list, interchange rules and your saved plan, with a 9 s timeout. If Gemini or the network fails, a canned offline answer is shown in your language.
 6. **Exit notes**, each marked **verify on site**.
 7. **Before you exit**: a reminder that toilets are inside the paid area only, plus the exit-name caution.
-8. **Need the lift** toggle: lift-first wording for seniors and accessibility. It never invents lift locations. For the Civil Court change it notes the reported six-floor Purple–Aqua transfer and that lifts are priority for seniors and PwD.
+8. **Need the lift** toggle: lift-first wording for seniors and accessibility. It never invents lift locations. For the Civil Court change it notes the reported depth (~33 m, "three floors down") and ~150 m overbridge, and that lifts are priority for seniors and PwD. For Pink Line stations it shows the operator official lift numbers (src/data/layout.ts, from punerimetro.in, checked 5 Dec 2026).
 9. **Travelling late** (or after 9:30 PM on the device): a reported last-mile warning — not a timetable — to plan the ride home before going underground.
 
 ## Screenshots

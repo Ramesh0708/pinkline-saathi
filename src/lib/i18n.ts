@@ -7,6 +7,9 @@ export const LANGS: { id: Lang; label: string; speech: string }[] = [
 
 type Dict = Record<string, string>;
 const en: Dict = {
+  offTitle: 'Official station info', offGates: 'Entrance gates', offPlatform: 'Your platform', offPlatforms: 'Platforms',
+  offLifts: 'Lifts and escalators', offFac: 'Facilities', offSource: 'Source: station page on punerimetro.in', offNote: 'As listed on punerimetro.in, checked 5 Dec 2026.',
+  offNoToilet: 'Toilets: none listed on the station page',
   tagline: 'Every app tells you the route. PinkLine Saathi gets you through the change, even when the signal drops.',
   from: 'From', to: 'To', pick: 'Choose a station', go: 'Show my steps', swap: 'Swap',
   pink: 'Pink Line (Line 3)', maha: 'Maha Metro', notOpen: 'not open yet',
@@ -23,7 +26,7 @@ const en: Dict = {
   savedAt: 'Saved', sources: 'Sources',
   story: 'Stays with you from platform to doorstep.',
   liftToggle: 'Need the lift',
-  liftHint: 'Lift-first steps for seniors and accessibility. This app does not list lift locations.',
+  liftHint: 'Lift-first steps for seniors and accessibility, with official lift numbers for Pink Line stations.',
   lateToggle: 'Travelling late',
   lateHint: 'Show a last-mile warning for late evening.',
   exitTitle: 'Before you exit',
@@ -33,6 +36,9 @@ const en: Dict = {
   lateBody: 'Reports say PMPML buses generally ran until about 10:30 PM, and autos can be scarce near 11 PM. This is not a timetable. Plan your ride home before you go underground.',
 };
 const hi: Dict = {
+  offTitle: 'आधिकारिक स्टेशन जानकारी', offGates: 'प्रवेश द्वार (गेट)', offPlatform: 'आपका प्लेटफ़ॉर्म', offPlatforms: 'प्लेटफ़ॉर्म',
+  offLifts: 'लिफ़्ट और एस्केलेटर', offFac: 'सुविधाएँ', offSource: 'स्रोत: punerimetro.in पर स्टेशन पेज', offNote: 'punerimetro.in पर जैसा दिया है, 5 दिसंबर 2026 को जाँचा।',
+  offNoToilet: 'शौचालय: स्टेशन पेज पर सूचीबद्ध नहीं',
   tagline: 'हर ऐप रास्ता बताता है। PinkLine Saathi आपको लाइन बदलवाता है, सिग्नल न हो तब भी।',
   from: 'कहाँ से', to: 'कहाँ तक', pick: 'स्टेशन चुनें', go: 'मेरे कदम दिखाएँ', swap: 'बदलें',
   pink: 'पिंक लाइन (लाइन 3)', maha: 'महा मेट्रो', notOpen: 'अभी खुला नहीं',
@@ -49,7 +55,7 @@ const hi: Dict = {
   savedAt: 'सहेजा', sources: 'स्रोत',
   story: 'प्लेटफ़ॉर्म से घर के द्वार तक आपके साथ।',
   liftToggle: 'लिफ़्ट चाहिए',
-  liftHint: 'ज्येष्ठ नागरिक और सुगम्यता के लिए लिफ़्ट-पहले कदम। यह ऐप लिफ़्ट की जगह नहीं बताता।',
+  liftHint: 'ज्येष्ठ नागरिक और सुगम्यता के लिए लिफ़्ट-पहले कदम, पिंक लाइन स्टेशनों के आधिकारिक लिफ़्ट नंबर के साथ।',
   lateToggle: 'रात का सफ़र',
   lateHint: 'देर शाम की अंतिम दूरी के लिए चेतावनी दिखाएँ।',
   exitTitle: 'बाहर निकलने से पहले',
@@ -59,6 +65,9 @@ const hi: Dict = {
   lateBody: 'रिपोर्ट के अनुसार पीएमपीएमएल बसें आमतौर पर लगभग रात 10:30 तक चलती थीं, और 11 बजे के आसपास ऑटो कम मिल सकते हैं। यह समय-सारणी नहीं है। भूमिगत जाने से पहले घर की सवारी पक्की कर लें।',
 };
 const mr: Dict = {
+  offTitle: 'अधिकृत स्थानक माहिती', offGates: 'प्रवेशद्वारे (गेट)', offPlatform: 'तुमचा प्लॅटफॉर्म', offPlatforms: 'प्लॅटफॉर्म',
+  offLifts: 'लिफ्ट आणि एस्केलेटर', offFac: 'सुविधा', offSource: 'स्रोत: punerimetro.in वरील स्थानक पृष्ठ', offNote: 'punerimetro.in वर दिल्याप्रमाणे, 5 डिसेंबर 2026 रोजी तपासले.',
+  offNoToilet: 'स्वच्छतागृह: स्थानक पृष्ठावर नमूद नाही',
   tagline: 'प्रत्येक ॲप मार्ग सांगतो. PinkLine Saathi तुम्हाला लाइन बदलायला मदत करतो, सिग्नल नसला तरी.',
   from: 'कुठून', to: 'कुठे', pick: 'स्थानक निवडा', go: 'माझ्या पायऱ्या दाखवा', swap: 'अदलाबदल',
   pink: 'पिंक लाइन (लाइन 3)', maha: 'महा मेट्रो', notOpen: 'अजून सुरू नाही',
@@ -75,7 +84,7 @@ const mr: Dict = {
   savedAt: 'जतन', sources: 'स्रोत',
   story: 'प्लॅटफॉर्मपासून घराच्या दारापर्यंत तुमच्या सोबत.',
   liftToggle: 'लिफ्ट हवी',
-  liftHint: 'ज्येष्ठ नागरिक आणि सुगमतेसाठी लिफ्ट-आधी पायऱ्या. हे ॲप लिफ्टची जागा सांगत नाही.',
+  liftHint: 'ज्येष्ठ नागरिक आणि सुगमतेसाठी लिफ्ट-आधी पायऱ्या, पिंक लाइन स्थानकांच्या अधिकृत लिफ्ट क्रमांकांसह.',
   lateToggle: 'रात्रीचा प्रवास',
   lateHint: 'रात्रीच्या शेवटच्या टप्प्यासाठी सूचना दाखवा.',
   exitTitle: 'बाहेर पडण्याआधी',

@@ -3,6 +3,8 @@ import { PINK, MAHA, byId, type Station } from './data/stations';
 import { LANGS, t, type Lang } from './lib/i18n';
 import { makePlan, type Plan } from './lib/interchange';
 import { offlineFallback } from './lib/offlineFallback';
+import { layoutCards } from './lib/layoutCard';
+import { LAYOUT_SOURCE_NOTE } from './data/layout';
 
 const SAVE_KEY = 'pinkline-saathi:plan';
 type Tab = 'plan' | 'saved' | 'stuck';
@@ -53,6 +55,36 @@ function StationSelect({ label, value, onChange, lang }: { label: string; value:
         </optgroup>
       </select>
     </label>
+  );
+}
+
+function OfficialInfo({ plan, lang }: { plan: Plan; lang: Lang }) {
+  const cards = layoutCards(plan);
+  if (!cards.length) return null;
+  return (
+    <>
+      {cards.map((c) => {
+        const L = c.layout;
+        const groups: { level: string; names: string[] }[] = [];
+        for (const x of L.lifts) {
+          const g = groups.find((y) => y.level === x.level);
+          if (g) g.names.push(x.name); else groups.push({ level: x.level, names: [x.name] });
+        }
+        const hasToilet = L.facilities.some((f) => /toilet|washroom/i.test(f.name));
+        const st = byId(c.id)!;
+        return (
+          <div className="warn official" key={c.id} data-testid="official-info">
+            <strong>🏛 {t(lang, 'offTitle')} — {nm(st, lang)}</strong>
+            <p><b>{t(lang, 'offGates')}:</b> {L.gates.map((g) => `${g.gate} ${g.landmark}`).join(' · ')}</p>
+            <p><b>{c.platform ? t(lang, 'offPlatform') : t(lang, 'offPlatforms')}:</b>{' '}
+              {(c.platform ? [c.platform] : L.platforms).map((p) => `${p.number} ${p.direction}`).join(' · ')}</p>
+            <p><b>{t(lang, 'offLifts')}:</b> {groups.map((g) => `${g.names.join(', ')} — ${g.level}`).join('; ')}</p>
+            <p><b>{t(lang, 'offFac')}:</b> {L.facilities.map((f) => `${f.name}: ${f.location}`).join('; ')}{hasToilet ? '' : `; ${t(lang, 'offNoToilet')}`}</p>
+            <p className="small muted">{t(lang, 'offNote')} <a href={L.url} target="_blank" rel="noreferrer">{t(lang, 'offSource')}</a><span hidden> {LAYOUT_SOURCE_NOTE}</span></p>
+          </div>
+        );
+      })}
+    </>
   );
 }
 
@@ -113,6 +145,7 @@ function PlanCard({ plan, lang, onSave, saved, needLift, onNeedLift, travellingL
           <p>{t(lang, 'exitRoad')}</p>
         </div>
       )}
+      <OfficialInfo plan={plan} lang={lang} />
       {plan.notes.length > 0 && (
         <div className="notes">
           {plan.notes.map((n, i) => <p key={i}><span className="tag">{t(lang, 'verify')}</span> {n}</p>)}

@@ -68,3 +68,5 @@ footer a { color:var(--pink-d); }
 .toggle-text small { font-size:14px; color:var(--muted); font-weight:500; }
 .warn.exit { background:#f3eef8; border-left:6px solid var(--purple); }
 .warn.late { background:#fff0f3; border-left:6px solid var(--pink-d); }
+.warn.official { background:#eefaf4; border-left:6px solid var(--ok); }
+.warn.official a { color:var(--ok); }

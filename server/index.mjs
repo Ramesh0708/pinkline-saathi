@@ -4,6 +4,7 @@ import { readFile, stat } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { ALL, byId } from '../src/data/stations.ts';
+import { layoutFor } from '../src/data/layout.ts';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const DIST = path.join(__dirname, '..', 'dist');
@@ -33,9 +34,9 @@ function limited(ip) {
 }
 
 const EXTRA_FB = {
-  en: ' Toilets are inside the paid area only — use them before you tap out. If you need a lift, follow lift signs or ask staff; this app does not list lift locations. Reports say the Purple–Aqua change at District Court is six floors; lifts are priority for seniors and persons with disability. If it is late, reports say PMPML buses generally ran until about 10:30 PM and autos can be scarce near 11 PM — this is not a timetable; plan your ride home before going underground.',
-  hi: ' शौचालय केवल टिकट क्षेत्र के अंदर हैं — गेट से निकलने से पहले इस्तेमाल करें। लिफ़्ट चाहिए तो संकेतों का पालन करें या स्टाफ़ से पूछें; यह ऐप लिफ़्ट की जगह नहीं बताता। रिपोर्ट के अनुसार जिला न्यायालय पर पर्पल–एक्वा बदलाव छह मंज़िल का है; लिफ़्ट ज्येष्ठ नागरिकों और दिव्यांग व्यक्तियों के लिए प्राथमिकता हैं। रात हो तो रिपोर्ट के अनुसार पीएमपीएमएल बसें आमतौर पर लगभग 10:30 तक चलती थीं और 11 बजे के आसपास ऑटो कम मिल सकते हैं — यह समय-सारणी नहीं है; भूमिगत जाने से पहले घर की सवारी पक्की करें।',
-  mr: ' स्वच्छतागृहे फक्त तिकीट क्षेत्रात आत आहेत — गेटमधून बाहेर पडण्याआधी वापरा. लिफ्ट हवी असल्यास फलक पाहा किंवा कर्मचाऱ्यांना विचारा; हे ॲप लिफ्टची जागा सांगत नाही. बातम्यांनुसार जिल्हा न्यायालयात पर्पल–ॲक्वा बदल सहा मजल्यांचा आहे; लिफ्ट ज्येष्ठ नागरिक आणि दिव्यांग व्यक्तींसाठी प्राधान्याने आहेत. रात्र झाली तर बातम्यांनुसार पीएमपीएमएल बस साधारणतः 10:30 पर्यंत चालत होत्या आणि 11 वाजता ऑटो कमी मिळू शकतात — ही वेळापत्रक नाही; भूमिगत जाण्याआधी घरी जाण्याची सवारी ठरवा.',
+  en: ' Toilets are inside the paid area only — use them before you tap out. If you need a lift, follow lift signs or ask staff; official lift numbers for Pink Line stations are in the plan card. Reported: the Maha Metro Civil Court platform is about 33 m (108 ft) deep, "three floors down", and the Pink Line link is a ~150 m foot overbridge; lifts are priority for seniors and persons with disability. If it is late, reports say PMPML buses generally ran until about 10:30 PM and autos can be scarce near 11 PM — this is not a timetable; plan your ride home before going underground.',
+  hi: ' शौचालय केवल टिकट क्षेत्र के अंदर हैं — गेट से निकलने से पहले इस्तेमाल करें। लिफ़्ट चाहिए तो संकेतों का पालन करें या स्टाफ़ से पूछें; पिंक लाइन स्टेशनों के आधिकारिक लिफ़्ट नंबर प्लान कार्ड में हैं। रिपोर्ट के अनुसार महा मेट्रो सिविल कोर्ट का प्लेटफ़ॉर्म लगभग 33 मीटर (108 फ़ीट) गहरा है, "तीन मंज़िल नीचे", और पिंक लाइन से जुड़ाव लगभग 150 मीटर का पैदल ओवरब्रिज है; लिफ़्ट ज्येष्ठ नागरिकों और दिव्यांग व्यक्तियों के लिए प्राथमिकता हैं। रात हो तो रिपोर्ट के अनुसार पीएमपीएमएल बसें आमतौर पर लगभग 10:30 तक चलती थीं और 11 बजे के आसपास ऑटो कम मिल सकते हैं — यह समय-सारणी नहीं है; भूमिगत जाने से पहले घर की सवारी पक्की करें।',
+  mr: ' स्वच्छतागृहे फक्त तिकीट क्षेत्रात आत आहेत — गेटमधून बाहेर पडण्याआधी वापरा. लिफ्ट हवी असल्यास फलक पाहा किंवा कर्मचाऱ्यांना विचारा; पिंक लाइन स्थानकांचे अधिकृत लिफ्ट क्रमांक प्लॅन कार्डमध्ये आहेत. बातम्यांनुसार महा मेट्रो सिव्हिल कोर्टचा प्लॅटफॉर्म सुमारे 33 मीटर (108 फूट) खोल आहे, "तीन मजले खाली", आणि पिंक लाइनशी जोडणी सुमारे 150 मीटरचा पादचारी पूल आहे; लिफ्ट ज्येष्ठ नागरिक आणि दिव्यांग व्यक्तींसाठी प्राधान्याने आहेत. रात्र झाली तर बातम्यांनुसार पीएमपीएमएल बस साधारणतः 10:30 पर्यंत चालत होत्या आणि 11 वाजता ऑटो कमी मिळू शकतात — ही वेळापत्रक नाही; भूमिगत जाण्याआधी घरी जाण्याची सवारी ठरवा.',
 };
 const FALLBACK = {
   en: 'No connection to the assistant right now. Your saved plan is still on this phone. Change at Civil Court (District Court). You need a second QR ticket for the other network. Download both tickets before you go underground. Check exit names on site — signs may only say Exit.' + EXTRA_FB.en,
@@ -51,7 +52,7 @@ Transfers between the Pink Line and Maha Metro change at Civil Court (District C
 When the trip crosses operators, warn that two QR codes are required, and that tickets should be downloaded before going underground, because signal is weak or missing at Civil Court, Swargate, Mandai, Shivajinagar and Kasba Peth.
 Exit signs at Civil Court, Swargate, Mandai, Kasba Peth and PCMC may say only "Exit" with no road name: tell riders to check which exit leads to their road and to verify on site.
 Toilets at Pune Metro stations are inside the paid area only: tell riders to use them before tapping out (reported, Pune Mirror, 23 Jul 2025).
-Do not invent lift locations or corridors. If the rider needs a lift, tell them to follow lift signs or ask station staff. Reports say the Purple-Aqua change at District Court is six floors; riders who need a lift should use the lifts; lifts are priority for seniors and persons with disability (Indian Express, 16 Oct 2024). Verify on site.
+Do not invent lift locations or corridors. For Pink Line stations, the "officialLayout" field (gates, platforms, lifts, escalators and facilities exactly as listed on punerimetro.in, checked 5 Dec 2026) is the only source for gates, lifts and facilities: quote it as the operator station page and say nothing it does not list (for example no toilet is listed there). For Maha Metro stations, or when no layout is given, tell the rider to follow lift signs or ask station staff. Reported, not official: Maha Metro Civil Court underground Purple Line platform is about 33 m (108 ft) deep, "three floors down" (Indian Express 19 Jan 2023; TOI 11 Aug 2023); the Aqua Line platform is elevated; the Pink Line connects via a ~150 m foot overbridge and District Court (Line 3) initially has only one staircase (FPJ 3 Nov 2026). Riders who need a lift should use the lifts; lifts are priority for seniors and persons with disability. Verify on site.
 If the rider is travelling late, or asks about last-mile options at night: reports say PMPML buses generally ran until about 10:30 PM and autos can be scarce near 11 PM. Phrase this as reported, not as a timetable, and tell them to plan their ride home before going underground (Times of India, 12 Feb 2025).
 If you cannot answer from the provided data, say so and suggest asking station staff. Keep replies short (max 3 sentences), calm and simple, suitable for seniors.
 Reply in the rider's language (Marathi, Hindi, or English) as given by "language". For Marathi and Hindi write only in Devanagari script; never mix in Gujarati or any other script.
@@ -73,6 +74,15 @@ async function vertexToken() {
   return (await r.json()).access_token;
 }
 
+function officialLayout(from, to) {
+  // Operator-published layout (punerimetro.in, checked 5 Dec 2026) for the Pink Line stations in the saved plan, plus District Court.
+  const ids = new Set(['PMR23']);
+  for (const s of [from, to]) if (s && s.network === 'pink') ids.add(s.id);
+  const out = {};
+  for (const id of ids) { const l = layoutFor(id); if (l) out[byId(id).en] = { source: l.url, gates: l.gates, platforms: l.platforms, liftsAndEscalators: l.lifts, facilities: l.facilities }; }
+  return out;
+}
+
 function buildRequest(text, lang, plan) {
   const from = plan && byId(plan.fromId), to = plan && byId(plan.toId);
   const savedPlan = from && to ? { from: from.en, fromNetwork: from.network, to: to.en, toNetwork: to.network,
@@ -82,6 +92,7 @@ function buildRequest(text, lang, plan) {
     riderQuestion: String(text).slice(0, 500),
     savedPlan,
     riderFlags: { needLift: !!(plan && plan.needLift), travellingLate: !!(plan && plan.travellingLate) },
+    officialLayout: officialLayout(from, to),
     stations: stationData,
   });
   return {
