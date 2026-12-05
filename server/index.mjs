@@ -14,14 +14,22 @@ const TIMEOUT_MS = 9000;
 const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml',
   '.json': 'application/json', '.webmanifest': 'application/manifest+json', '.png': 'image/png', '.ico': 'image/x-icon' };
 
-// ---- simple per-IP rate limit: 8 requests / minute ----
+// ---- simple rate limit: 8 requests / minute per client (IPv6 grouped by /48), plus a global cap ----
 const hits = new Map();
+let globalHits = [];
+function clientKey(ip) {
+  return ip.includes(':') ? ip.split(':').slice(0, 3).join(':') : ip;
+}
 function limited(ip) {
   const now = Date.now();
-  const arr = (hits.get(ip) || []).filter((t) => now - t < 60_000);
-  arr.push(now); hits.set(ip, arr);
+  globalHits = globalHits.filter((t) => now - t < 60_000);
+  const key = clientKey(ip);
+  const arr = (hits.get(key) || []).filter((t) => now - t < 60_000);
+  arr.push(now); hits.set(key, arr);
   if (hits.size > 5000) hits.clear();
-  return arr.length > 8;
+  if (arr.length > 8 || globalHits.length >= 60) return true;
+  globalHits.push(now);
+  return false;
 }
 
 const FALLBACK = {

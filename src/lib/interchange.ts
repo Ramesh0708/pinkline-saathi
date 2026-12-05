@@ -67,9 +67,9 @@ const L = {
     mr: 'सिव्हिल कोर्टला महा मेट्रो गेटमधून बाहेर पडा, मग पिंक लाइन (जिल्हा न्यायालय, पुणे) च्या फलकांप्रमाणे जा. आत जाण्यासाठी QR #2 (पिंक लाइन तिकीट) स्कॅन करा.',
   },
   notOpen: (st: string, alt: string) => ({
-    en: `${st} is not open yet. Nearest open stop in your direction: ${alt}. (Guidance only, not an official diversion.)`,
-    hi: `${st} अभी खुला नहीं है। आपकी दिशा में सबसे नज़दीकी खुला स्टेशन: ${alt}। (केवल मार्गदर्शन, आधिकारिक बदलाव नहीं।)`,
-    mr: `${st} अजून सुरू नाही. तुमच्या दिशेतील जवळचे सुरू स्थानक: ${alt}. (फक्त मार्गदर्शन, अधिकृत बदल नाही.)`,
+    en: `${st} is not open yet. Nearest open stop: ${alt}. (Guidance only, not an official diversion.)`,
+    hi: `${st} अभी खुला नहीं है। सबसे नज़दीकी खुला स्टेशन: ${alt}। (केवल मार्गदर्शन, आधिकारिक बदलाव नहीं।)`,
+    mr: `${st} अजून सुरू नाही. जवळचे सुरू स्थानक: ${alt}. (फक्त मार्गदर्शन, अधिकृत बदल नाही.)`,
   }),
   same: { en: 'You are already there.', hi: 'आप पहले से वहीं हैं।', mr: 'तुम्ही आधीच तिथे आहात.' },
   mahaOnly: {
@@ -108,13 +108,14 @@ export function makePlan(fromId: string, toId: string, lang: Lang): Plan | null 
   };
 
   if (a.network === 'pink' && b.network === 'pink') {
-    const dir = b.index! > a.index! ? 'maan' : 'dc';
+    // Index 1 = Maan, 23 = District Court: a higher index means travelling towards District Court.
+    const dir = b.index! > a.index! ? 'dc' : 'maan';
     let from = a;
     if (!a.open) {
       const alt = nearestOpen(a, dir) ?? nearestOpen(a, dir === 'dc' ? 'maan' : 'dc');
       if (alt) { steps.push(L.notOpen(nm(a, lang), nm(alt, lang))[lang]); from = alt; }
     }
-    const d2 = b.index! > from.index! ? 'maan' : 'dc';
+    const d2 = b.index! > from.index! ? 'dc' : 'maan';
     steps.push(L.board(nm(from, lang), towardsName(d2, lang))[lang]);
     if (!b.open) {
       const alt = nearestOpen(b, d2 === 'dc' ? 'maan' : 'dc') ?? nearestOpen(b, d2);

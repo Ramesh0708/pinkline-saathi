@@ -61,7 +61,7 @@ Buildpacks run `npm run gcp-build` (Vite build) and `npm start`.
 ## Security
 
 - The Gemini API key lives **only** on the server (Cloud Run env var). It is never sent to the browser or committed.
-- `/api/guide` has a simple per-IP rate limit (8 requests / minute) and a 9 s Gemini timeout.
+- `/api/guide` has a simple rate limit (8 requests / minute per client, IPv6 grouped by /48, plus a global 60 / minute cap) and a 9 s Gemini timeout.
 
 ## License
 
