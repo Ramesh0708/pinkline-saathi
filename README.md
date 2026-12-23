@@ -34,7 +34,7 @@ Theme: **Urban Mobility**.
 6. **Exit notes**, each marked **verify on site**.
 7. **Before you exit**: a reminder that toilets are inside the paid area only, plus the exit-name caution.
 8. **Need the lift** toggle: lift-first wording for seniors and accessibility. It never invents lift locations. For the Civil Court change it notes the reported depth (~33 m, "three floors down") and ~150 m overbridge, and that lifts are priority for seniors and PwD. For Pink Line stations it shows the operator official lift numbers (src/data/layout.ts, from punerimetro.in, checked 5 Dec 2026).
-9. **Travelling late** (or after 9:30 PM on the device): a reported last-mile warning — not a timetable — to plan the ride home before going underground.
+9. **Travelling late** (or after 9:30 PM on the device): sourced last-train times marked "as reported, check at station", plus a reported last-mile warning to plan the ride home before going underground.
 
 ## Screenshots
 
@@ -45,7 +45,7 @@ Theme: **Urban Mobility**.
 ## Data and limits
 
 - Pink Line station list: [punerimetro.in station list](https://www.punerimetro.in/route/station-list); open/closed flags per ET Infra reporting, 26 Nov 2026.
-- It does **not** invent timings, frequencies, fares, crowd numbers, last-train times or station layouts. Station-specific exit / lift notes are marked "verify on site".
+- It does **not** invent timings, frequencies, fares, crowd numbers or station layouts. Last-train times shown in the app are sourced and marked "as reported, check at station". Station-specific exit / lift notes are marked "verify on site".
 - Not an official Maha Metro or PMRDA / Pune IT City Metro app.
 
 ## Run locally
@@ -53,11 +53,15 @@ Theme: **Urban Mobility**.
 ```bash
 npm install
 npm run build
-GEMINI_API_KEY=your_key npm start   # http://localhost:8080
+npm start   # http://localhost:8080
+# optional Gemini API fallback (never commit the key):
+# GEMINI_API_KEY=your_key npm start
 # dev UI with hot reload (proxying /api to :8080): npm run dev
 ```
 
-Requires Node 24 (the server imports the shared station data from `src/data/stations.ts` using Node's built-in type stripping).
+Requires Node 24 (the server imports the shared station data from `src/data/stations.ts` using Node's built-in type stripping). The plan and offline fallback work without Gemini credentials. See [CONTRIBUTING.md](CONTRIBUTING.md) for Vertex AI / Gemini env vars, language guidance, and service worker notes.
+
+There is no automated test suite yet. Check a change with `npm run build`.
 
 ## Deploy to Cloud Run
 
@@ -76,6 +80,10 @@ Buildpacks run `npm run gcp-build` (Vite build) and `npm start`.
 - Gemini is called **only** on the server (Vertex AI via the Cloud Run service account, or an optional `GEMINI_API_KEY`). Nothing is sent to the browser or committed.
 - `/api/guide` has a simple rate limit (8 requests / minute per client, IPv6 grouped by /48, plus a global 60 / minute cap) and a 9 s Gemini timeout.
 
+## Contributing
+
+See [CONTRIBUTING.md](CONTRIBUTING.md). Bug reports and feature requests are welcome via the GitHub issue templates.
+
 ## License
 
-MIT
+[MIT](LICENSE)
