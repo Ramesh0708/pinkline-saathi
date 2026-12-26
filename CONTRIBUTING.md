@@ -48,13 +48,15 @@ Useful scripts:
 | --- | --- |
 | `npm run dev` | Vite dev server with `/api` proxy |
 | `npm run build` | Production Vite build into `dist/` |
-| `npm start` | Serve `dist/` and `/api/guide` on port 8080 (`PORT` overrides) |
-| `npm run gcp-build` | Same as `npm run build` (used by Cloud Run buildpacks) |
+| `npm run typecheck` | `tsc --noEmit` |
+| `npm start` | Serve `dist/` and `/api/guide` on `0.0.0.0:8080` (`PORT` / `HOST` override) |
+| `npm test` | Typecheck, production build, and server smoke test |
+| `npm run gcp-build` | Typecheck + Vite build (used by Cloud Run buildpacks) |
 
-There is no automated test suite yet. Before opening a pull request, run:
+Before opening a pull request, run:
 
 ```bash
-npm run build
+npm test
 ```
 
 Then smoke-check the plan, saved plan, and **I'm stuck** flows in Marathi, Hindi, and English.

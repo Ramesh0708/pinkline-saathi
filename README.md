@@ -61,7 +61,7 @@ npm start   # http://localhost:8080
 
 Requires Node 24 (the server imports the shared station data from `src/data/stations.ts` using Node's built-in type stripping). The plan and offline fallback work without Gemini credentials. See [CONTRIBUTING.md](CONTRIBUTING.md) for Vertex AI / Gemini env vars, language guidance, and service worker notes.
 
-There is no automated test suite yet. Check a change with `npm run build`.
+Check a change with `npm test` (typecheck, production build, and a server smoke test).
 
 ## Deploy to Cloud Run
 
@@ -71,9 +71,11 @@ gcloud run deploy pinkline-saathi --source . --region asia-south1 \
   --set-env-vars VERTEX_PROJECT=YOUR_PROJECT,VERTEX_LOCATION=asia-south1
 ```
 
-The Cloud Run service account needs `roles/aiplatform.user`. A Gemini API key (`GEMINI_API_KEY`) is an optional fallback, not required when Vertex AI is available.
+`--source .` uses the repo `Dockerfile` (Node 24, production build, listen on `0.0.0.0:$PORT`). If you deploy without the Dockerfile, buildpacks run `npm run gcp-build` and `npm start`.
 
-Buildpacks run `npm run gcp-build` (Vite build) and `npm start`.
+The Cloud Run service account needs `roles/aiplatform.user`. A Gemini API key (`GEMINI_API_KEY`) is an optional fallback, not required when Vertex AI is available. Missing Gemini credentials do **not** stop the container: `/api/guide` returns the canned offline answer.
+
+Health checks and uptime probes must use `GET /health`. Cloud Run's frontend intercepts `/healthz`, so that path never reaches the container on `*.run.app`.
 
 ## Security
 

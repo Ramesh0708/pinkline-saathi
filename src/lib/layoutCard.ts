@@ -1,4 +1,4 @@
-import { byId, INTERCHANGE_ID } from '../data/stations';
+import { byId, INTERCHANGE_ID, type Station } from '../data/stations';
 import { layoutFor, type StationLayout } from '../data/layout';
 import type { Plan } from './interchange';
 import type { Lang } from './i18n';
@@ -25,7 +25,7 @@ export function layoutCards(plan: Plan): LayoutCardInfo[] {
     if (a.network === 'pink' && a.id !== INTERCHANGE_ID) boardDir = 'dc';
     if (b.network === 'pink' && b.id !== INTERCHANGE_ID) arriveDir = 'maan';
   }
-  const push = (s: typeof a, role: 'from' | 'to', dir: 'dc' | 'maan' | null) => {
+  const push = (s: Station | undefined, role: 'from' | 'to', dir: 'dc' | 'maan' | null) => {
     if (!s || s.network !== 'pink' || !s.open) return;
     const layout = layoutFor(s.id);
     if (layout) out.push({ id: s.id, layout, role, platform: platformFor(layout, dir) });
