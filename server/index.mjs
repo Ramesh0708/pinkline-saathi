@@ -9,6 +9,8 @@ import { layoutFor } from '../src/data/layout.ts';
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const DIST = path.join(__dirname, '..', 'dist');
 const PORT = Number(process.env.PORT) || 8080;
+// Cloud Run requires the process to listen on all interfaces, not only IPv6 or localhost.
+const HOST = process.env.HOST || '0.0.0.0';
 const MODEL = 'gemini-3.5-flash-lite';
 const TIMEOUT_MS = 9000;
 
@@ -162,10 +164,18 @@ async function serveStatic(req, res) {
   } catch { send(res, 404, { error: 'not found' }); }
 }
 
-http.createServer(async (req, res) => {
+function requestPath(req) {
+  try { return new URL(req.url || '/', 'http://localhost').pathname; }
+  catch { return '/'; }
+}
+
+const server = http.createServer(async (req, res) => {
   try {
-    if (req.url === '/healthz') return send(res, 200, { ok: true });
-    if (req.url.startsWith('/api/guide')) {
+    const pathname = requestPath(req);
+    // Cloud Run reserves some paths ending in "z" (including /healthz) at the Google frontend.
+    // Keep /healthz for local checks; probes and uptime checks on Cloud Run must use /health.
+    if (pathname === '/health' || pathname === '/healthz') return send(res, 200, { ok: true });
+    if (pathname.startsWith('/api/guide')) {
       if (req.method !== 'POST') return send(res, 405, { error: 'POST only' });
       const ip = (req.headers['x-forwarded-for'] || req.socket.remoteAddress || '').toString().split(',')[0].trim();
       let body = {};
@@ -185,4 +195,15 @@ http.createServer(async (req, res) => {
   } catch (e) {
     console.error(e); send(res, 500, { error: 'server error' });
   }
-}).listen(PORT, () => console.log(`PinkLine Saathi on :${PORT}`));
+});
+
+server.on('error', (err) => {
+  console.error('server failed to start:', err);
+  process.exit(1);
+});
+
+server.listen(PORT, HOST, async () => {
+  try { await stat(path.join(DIST, 'index.html')); }
+  catch { console.error('dist/index.html is missing; run npm run build before serving the app'); }
+  console.log(`PinkLine Saathi on ${HOST}:${PORT}`);
+});

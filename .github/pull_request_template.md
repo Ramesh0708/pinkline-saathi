@@ -4,7 +4,7 @@
 
 ## How to check
 
-- [ ] `npm run build`
+- [ ] `npm test`
 - [ ] Plan / saved plan / I'm stuck checked in Marathi, Hindi, and English if UI copy changed
 - [ ] Offline / airplane mode checked if the service worker or cached assets changed
 - [ ] No API keys, tokens, or `.env` files included
